@@ -1,10 +1,27 @@
 import 'package:material_ui/material_ui.dart';
+import '../../../../core/utils/search_utils.dart';
 import '../../data/products.dart';
-import '../widgets/product_card.dart';
+import '../../domain/product.dart';
+import '../../../../shared/widgets/app_search_field.dart';
+import '../widgets/product_grid.dart';
 import 'product_details_screen.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  String _searchQuery = '';
+
+  List<Product> get _visibleProducts => filterBySearch(
+        products,
+        _searchQuery,
+        (product) =>
+            '${product.name} ${product.category} ${product.description}',
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -41,25 +58,14 @@ class HomeScreen extends StatelessWidget {
                 color: Colors.grey,
               ),
             ),
-
             const SizedBox(height: 20),
-
-            // Search field
-            TextField(
-              decoration: InputDecoration(
-                hintText: 'Search products...',
-                prefixIcon: const Icon(Icons.search),
-                filled: true,
-                fillColor: const Color(0xFF1E1E1E),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: BorderSide.none,
-                ),
-              ),
+            AppSearchField(
+              hintText: 'Search products...',
+              onChanged: (query) {
+                setState(() => _searchQuery = query);
+              },
             ),
-
             const SizedBox(height: 24),
-
             const Text(
               'Featured Products',
               style: TextStyle(
@@ -68,28 +74,13 @@ class HomeScreen extends StatelessWidget {
                 color: Colors.white,
               ),
             ),
-
             const SizedBox(height: 16),
-
-            // Product grid
             Expanded(
-              child: ScrollConfiguration(
-                behavior:
-                    const MaterialScrollBehavior().copyWith(overscroll: false),
-                child: GridView.builder(
-                  itemCount: products.length,
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    crossAxisSpacing: 12,
-                    mainAxisSpacing: 12,
-                    childAspectRatio: 0.68,
-                  ),
-                  itemBuilder: (context, index) {
-                    final product = products[index];
-
-                    return ProductCard(
-                      product: product,
-                      onTap: () {
+              child: _visibleProducts.isEmpty
+                  ? const Center(child: Text('No products found'))
+                  : ProductGrid(
+                      products: _visibleProducts,
+                      onProductTap: (product) {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
@@ -99,10 +90,7 @@ class HomeScreen extends StatelessWidget {
                           ),
                         );
                       },
-                    );
-                  },
-                ),
-              ),
+                    ),
             ),
           ],
         ),
