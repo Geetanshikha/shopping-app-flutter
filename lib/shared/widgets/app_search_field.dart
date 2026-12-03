@@ -45,7 +45,6 @@ class _AppSearchFieldState extends State<AppSearchField> {
         decoration: InputDecoration(
           hintText: widget.hintText,
           prefixIcon: const Icon(Icons.search),
-          // Rebuilds only the suffix icon as the text changes
           suffixIcon: ValueListenableBuilder<TextEditingValue>(
             valueListenable: _controller,
             builder: (_, value, __) => value.text.isEmpty
