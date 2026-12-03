@@ -4,7 +4,7 @@ import '../../../core/utils/app_assets.dart';
 const List<Product> products = [
   Product(
     id: '1',
-    name: 'Linen Overshirt',
+    name: 'Linen Overshirt999',
     image: AppAssets.linenOvershirt,
     category: 'Fashion',
     price: 2499.0,

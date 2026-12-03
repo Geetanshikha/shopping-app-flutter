@@ -1,9 +1,9 @@
-
 import 'package:material_ui/material_ui.dart';
-import 'features/products/presentation/screen/home_screen.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'core/router/app_router.dart';
 
 void main() {
-  runApp(const MyApp());
+  runApp(const ProviderScope(child: MyApp()));
 }
 
 class MyApp extends StatelessWidget {
@@ -11,19 +11,19 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    return MaterialApp.router(
+      routerConfig: appRouter,
       debugShowCheckedModeBanner: false,
       title: 'Kart Shopping App',
       theme: ThemeData(
         useMaterial3: true,
         brightness: Brightness.dark,
-        scaffoldBackgroundColor: const Color(0xFF121212),
+        scaffoldBackgroundColor: const Color.fromARGB(0, 131, 174, 185),
         colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF4338CA),
+          seedColor: const Color.fromARGB(216, 168, 201, 169),
           brightness: Brightness.dark,
         ),
       ),
-      home: const HomeScreen(),
     );
   }
 }

@@ -1,23 +1,25 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/utils/search_utils.dart';
-import '../../data/products.dart';
+import '../../application/product_providers.dart';
 import '../../domain/product.dart';
 import '../../../../shared/widgets/app_search_field.dart';
 import '../widgets/product_grid.dart';
-import 'product_details_screen.dart';
+import '../widgets/product_list.dart';
+import 'package:go_router/go_router.dart';
 
-class HomeScreen extends StatefulWidget {
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
   @override
-  State<HomeScreen> createState() => _HomeScreenState();
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends ConsumerState<HomeScreen> {
   String _searchQuery = '';
 
   List<Product> get _visibleProducts => filterBySearch(
-        products,
+        ref.watch(productsProvider),
         _searchQuery,
         (product) =>
             '${product.name} ${product.category} ${product.description}',
@@ -25,6 +27,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final viewMode = ref.watch(productViewModeProvider);
+
     return Scaffold(
       appBar: AppBar(
         backgroundColor: const Color(0xFF121212),
@@ -38,7 +42,32 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         actions: [
           IconButton(
-            onPressed: () {},
+            onPressed: () => context.push('/favourites'),
+            tooltip: 'Favourites',
+            icon: const Icon(
+              Icons.favorite_border,
+              color: Colors.white,
+            ),
+          ),
+          IconButton(
+            onPressed: () {
+              ref.read(productViewModeProvider.notifier).state =
+                  viewMode == ProductViewMode.grid
+                      ? ProductViewMode.list
+                      : ProductViewMode.grid;
+            },
+            tooltip: viewMode == ProductViewMode.grid
+                ? 'Show list view'
+                : 'Show grid view',
+            icon: Icon(
+              viewMode == ProductViewMode.grid
+                  ? Icons.view_list_outlined
+                  : Icons.grid_view_outlined,
+              color: Colors.white,
+            ),
+          ),
+          IconButton(
+            onPressed: () => context.push('/cart'),
             icon: const Icon(
               Icons.shopping_cart_outlined,
               color: Colors.white,
@@ -78,19 +107,19 @@ class _HomeScreenState extends State<HomeScreen> {
             Expanded(
               child: _visibleProducts.isEmpty
                   ? const Center(child: Text('No products found'))
-                  : ProductGrid(
-                      products: _visibleProducts,
-                      onProductTap: (product) {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => ProductDetailsScreen(
-                              product: product,
-                            ),
-                          ),
-                        );
-                      },
-                    ),
+                  : viewMode == ProductViewMode.grid
+                      ? ProductGrid(
+                          products: _visibleProducts,
+                          onProductTap: (product) {
+                            context.push('/product/${product.id}');
+                          },
+                        )
+                      : ProductList(
+                          products: _visibleProducts,
+                          onProductTap: (product) {
+                            context.push('/product/${product.id}');
+                          },
+                        ),
             ),
           ],
         ),

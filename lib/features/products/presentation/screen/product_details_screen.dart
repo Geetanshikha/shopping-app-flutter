@@ -1,31 +1,73 @@
 import 'package:material_ui/material_ui.dart';
-import '../../domain/product.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class ProductDetailsScreen extends StatefulWidget {
-  final Product product;
+import '../../application/product_providers.dart';
+import '../../../favourites/application/favourites_providers.dart';
+import '../../../cart/application/cart_providers.dart';
+import '../../domain/product.dart';
+import 'package:go_router/go_router.dart';
+
+class ProductDetailsScreen extends ConsumerStatefulWidget {
+  final String productId;
 
   const ProductDetailsScreen({
     super.key,
-    required this.product,
+    required this.productId,
   });
 
   @override
-  State<ProductDetailsScreen> createState() => _ProductDetailsScreenState();
+  ConsumerState<ProductDetailsScreen> createState() =>
+      _ProductDetailsScreenState();
 }
 
-class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
+class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
   int quantity = 1;
 
   @override
   Widget build(BuildContext context) {
-    final product = widget.product;
+    final products = ref.watch(productsProvider);
+    final matchingProducts = products.where(
+      (product) => product.id == widget.productId,
+    );
+
+    if (matchingProducts.isEmpty) {
+      return const Scaffold(
+        body: Center(
+          child: Text('Product not found'),
+        ),
+      );
+    }
+
+    final Product product = matchingProducts.first;
+    final isFavourite = ref.watch(
+      favouritesProvider.select((ids) => ids.contains(product.id)),
+    );
 
     return Scaffold(
       backgroundColor: const Color(0xFF121212),
       appBar: AppBar(
         backgroundColor: const Color(0xFF121212),
         foregroundColor: Colors.white,
+        leading: IconButton(
+          onPressed: () {
+            context.pop();
+          },
+          icon: const Icon(Icons.arrow_back),
+        ),
         title: const Text('Product Details'),
+        actions: [
+          IconButton(
+            onPressed: () {
+              ref.read(favouritesProvider.notifier).toggle(product.id);
+            },
+            tooltip:
+                isFavourite ? 'Remove from favourites' : 'Add to favourites',
+            icon: Icon(
+              isFavourite ? Icons.favorite : Icons.favorite_border,
+              color: isFavourite ? Colors.redAccent : Colors.white,
+            ),
+          ),
+        ],
       ),
       body: ScrollConfiguration(
         behavior: const MaterialScrollBehavior().copyWith(overscroll: false),
@@ -199,6 +241,9 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                     ),
                   ),
                   onPressed: () {
+                    ref
+                        .read(cartProvider.notifier)
+                        .addToCart(product, quantity);
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text(
