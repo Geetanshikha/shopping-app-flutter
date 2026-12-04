@@ -5,10 +5,11 @@ import '../../application/product_providers.dart';
 import '../../../favourites/application/favourites_providers.dart';
 import '../../../cart/application/cart_providers.dart';
 import '../../domain/product.dart';
+import '../../../../shared/widgets/shimmer_asset_image.dart';
 import 'package:go_router/go_router.dart';
 
 class ProductDetailsScreen extends ConsumerStatefulWidget {
-  final String productId;
+  final int productId;
 
   const ProductDetailsScreen({
     super.key,
@@ -86,22 +87,11 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
                 // Product Image
                 ClipRRect(
                   borderRadius: BorderRadius.circular(16),
-                  child: Image.asset(
-                    product.image,
+                  child: ShimmerAssetImage(
+                    assetPath: product.image,
                     height: 280,
                     width: double.infinity,
                     fit: BoxFit.contain,
-                    errorBuilder: (context, error, stackTrace) {
-                      return Container(
-                        height: 280,
-                        color: const Color(0xFF1E1E1E),
-                        child: const Icon(
-                          Icons.image_not_supported_outlined,
-                          color: Colors.grey,
-                          size: 60,
-                        ),
-                      );
-                    },
                   ),
                 ),
 

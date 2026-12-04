@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/product.dart';
+import '../../../../shared/widgets/shimmer_asset_image.dart';
 
 class ProductList extends StatelessWidget {
   const ProductList({
@@ -28,23 +29,10 @@ class ProductList extends StatelessWidget {
             onTap: () => onProductTap(product),
             leading: ClipRRect(
               borderRadius: BorderRadius.circular(10),
-              child: Image.asset(
-                product.image,
+              child: ShimmerAssetImage(
+                assetPath: product.image,
                 height: 72,
                 width: 72,
-                fit: BoxFit.contain,
-                errorBuilder: (context, error, stackTrace) {
-                  return Container(
-                    height: 72,
-                    width: 72,
-                    color: const Color(0xFF2A2A2A),
-                    alignment: Alignment.center,
-                    child: const Icon(
-                      Icons.image_not_supported_outlined,
-                      color: Colors.grey,
-                    ),
-                  );
-                },
               ),
             ),
             title: Text(

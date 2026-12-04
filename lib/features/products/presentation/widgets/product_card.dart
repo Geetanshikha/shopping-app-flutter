@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../../domain/product.dart';
+import '../../../../shared/widgets/shimmer_asset_image.dart';
 
 class ProductCard extends StatelessWidget {
   final Product product;
@@ -31,25 +32,10 @@ class ProductCard extends StatelessWidget {
               // Product Image
               ClipRRect(
                 borderRadius: BorderRadius.circular(12),
-                child: Image.asset(
-                  product.image,
-                  height: 120,
+                child: ShimmerAssetImage(
+                  assetPath: product.image,
+                  height: 130,
                   width: double.infinity,
-                  fit: BoxFit.contain,
-                  errorBuilder: (context, error, stackTrace) {
-                    debugPrint('IMAGE ERROR: $error');
-
-                    return Container(
-                      height: 120,
-                      width: double.infinity,
-                      color: Colors.red,
-                      alignment: Alignment.center,
-                      child: const Text(
-                        'IMAGE NOT FOUND',
-                        style: TextStyle(color: Colors.white),
-                      ),
-                    );
-                  },
                 ),
               ),
 
@@ -59,15 +45,15 @@ class ProductCard extends StatelessWidget {
               Text(
                 product.name,
                 maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+                overflow: TextOverflow.clip,
                 style: const TextStyle(
                   fontSize: 15,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w500,
                   color: Colors.white,
                 ),
               ),
 
-              const SizedBox(height: 6),
+              const SizedBox(height: 10),
 
               // Product Category
               Text(

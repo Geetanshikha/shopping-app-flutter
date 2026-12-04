@@ -6,6 +6,7 @@ import '../../domain/product.dart';
 import '../../../../shared/widgets/app_search_field.dart';
 import '../widgets/product_grid.dart';
 import '../widgets/product_list.dart';
+import '../widgets/category_filter.dart';
 import 'package:go_router/go_router.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -17,13 +18,29 @@ class HomeScreen extends ConsumerStatefulWidget {
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   String _searchQuery = '';
+  String _selectedCategory = 'All';
 
-  List<Product> get _visibleProducts => filterBySearch(
-        ref.watch(productsProvider),
-        _searchQuery,
-        (product) =>
-            '${product.name} ${product.category} ${product.description}',
-      );
+  List<Product> get _visibleProducts {
+    final searchedProducts = filterBySearch(
+      ref.watch(productsProvider),
+      _searchQuery,
+      (product) => '${product.name} ${product.category} ${product.description}',
+    );
+
+    if (_selectedCategory == 'All') return searchedProducts;
+
+    return searchedProducts
+        .where((product) => product.category == _selectedCategory)
+        .toList();
+  }
+
+  List<String> get _categories => [
+        'All',
+        ...ref
+            .watch(productsProvider)
+            .map((product) => product.category)
+            .toSet(),
+      ];
 
   @override
   Widget build(BuildContext context) {
@@ -95,6 +112,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               },
             ),
             const SizedBox(height: 24),
+            CategoryFilter(
+              categories: _categories,
+              selectedCategory: _selectedCategory,
+              onCategorySelected: (category) {
+                setState(() => _selectedCategory = category);
+              },
+            ),
+            const SizedBox(height: 20),
             const Text(
               'Featured Products',
               style: TextStyle(

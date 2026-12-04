@@ -3,9 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../domain/cart_item.dart';
 import '../../products/domain/product.dart';
 
-class CartNotifier extends Notifier<Map<String, CartItem>> {
+class CartNotifier extends Notifier<Map<int, CartItem>> {
   @override
-  Map<String, CartItem> build() => <String, CartItem>{};
+  Map<int, CartItem> build() => <int, CartItem>{};
 
   void addToCart(Product product, int quantity) {
     final updated = {...state};
@@ -19,7 +19,7 @@ class CartNotifier extends Notifier<Map<String, CartItem>> {
     state = updated;
   }
 
-  void increaseQuantity(String productId) {
+  void increaseQuantity(int productId) {
     final item = state[productId];
     if (item == null) return;
 
@@ -29,7 +29,7 @@ class CartNotifier extends Notifier<Map<String, CartItem>> {
     };
   }
 
-  void decreaseQuantity(String productId) {
+  void decreaseQuantity(int productId) {
     final item = state[productId];
     if (item == null) return;
 
@@ -44,18 +44,18 @@ class CartNotifier extends Notifier<Map<String, CartItem>> {
     };
   }
 
-  void removeFromCart(String productId) {
+  void removeFromCart(int productId) {
     final updated = {...state}..remove(productId);
     state = updated;
   }
 
   void clearCart() {
-    state = <String, CartItem>{};
+    state = <int, CartItem>{};
   }
 }
 
 final cartProvider =
-    NotifierProvider<CartNotifier, Map<String, CartItem>>(CartNotifier.new);
+    NotifierProvider<CartNotifier, Map<int, CartItem>>(CartNotifier.new);
 
 final cartItemCountProvider = Provider<int>((ref) {
   return ref.watch(cartProvider).values.fold(

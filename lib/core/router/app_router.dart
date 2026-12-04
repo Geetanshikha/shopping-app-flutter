@@ -15,7 +15,7 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: '/product/:id',
       builder: (context, state) {
-        final productId = state.pathParameters['id']!;
+        final productId = int .parse(state.pathParameters['id']!);
         return ProductDetailsScreen(productId: productId);
       },
     ),

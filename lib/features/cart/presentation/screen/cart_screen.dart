@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../application/cart_providers.dart';
+import '../../../../shared/widgets/shimmer_asset_image.dart';
 
 class CartScreen extends ConsumerWidget {
   const CartScreen({super.key});
@@ -38,20 +39,11 @@ class CartScreen extends ConsumerWidget {
                           padding: const EdgeInsets.all(10),
                           child: Row(
                             children: [
-                              Image.asset(
-                                product.image,
+                              ShimmerAssetImage(
+                                assetPath: product.image,
                                 height: 72,
                                 width: 72,
                                 fit: BoxFit.contain,
-                                errorBuilder: (context, error, stackTrace) {
-                                  return const SizedBox(
-                                    height: 72,
-                                    width: 72,
-                                    child: Icon(
-                                      Icons.image_not_supported_outlined,
-                                    ),
-                                  );
-                                },
                               ),
                               const SizedBox(width: 12),
                               Expanded(

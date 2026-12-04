@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class FavouritesNotifier extends Notifier<Set<String>> {
+class FavouritesNotifier extends Notifier<Set<int>> {
   @override
-  Set<String> build() => <String>{};
+  Set<int> build() => <int>{};
 
-  void toggle(String productId) {
+  void toggle(int productId) {
     final updated = {...state};
 
     if (!updated.add(productId)) {
@@ -16,4 +16,4 @@ class FavouritesNotifier extends Notifier<Set<String>> {
 }
 
 final favouritesProvider =
-    NotifierProvider<FavouritesNotifier, Set<String>>(FavouritesNotifier.new);
+    NotifierProvider<FavouritesNotifier, Set<int>>(FavouritesNotifier.new);

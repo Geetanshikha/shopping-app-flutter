@@ -5,18 +5,35 @@ import 'package:material_ui/material_ui.dart';
 import '../../../products/application/product_providers.dart';
 import '../../../products/presentation/widgets/product_grid.dart';
 import '../../../products/presentation/widgets/product_list.dart';
+import '../../../products/presentation/widgets/category_filter.dart';
 import '../../application/favourites_providers.dart';
 
-class FavouritesScreen extends ConsumerWidget {
+class FavouritesScreen extends ConsumerStatefulWidget {
   const FavouritesScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<FavouritesScreen> createState() => _FavouritesScreenState();
+}
+
+class _FavouritesScreenState extends ConsumerState<FavouritesScreen> {
+  String _selectedCategory = 'All';
+
+  @override
+  Widget build(BuildContext context) {
     final products = ref.watch(productsProvider);
     final favouriteIds = ref.watch(favouritesProvider);
-    final favouriteProducts =
+    final allFavouriteProducts =
         products.where((product) => favouriteIds.contains(product.id)).toList();
+    final favouriteProducts = _selectedCategory == 'All'
+        ? allFavouriteProducts
+        : allFavouriteProducts
+            .where((product) => product.category == _selectedCategory)
+            .toList();
     final viewMode = ref.watch(productViewModeProvider);
+    final categories = [
+      'All',
+      ...products.map((product) => product.category).toSet(),
+    ];
 
     return Scaffold(
       appBar: AppBar(
@@ -26,23 +43,40 @@ class FavouritesScreen extends ConsumerWidget {
           icon: const Icon(Icons.arrow_back),
         ),
       ),
-      body: favouriteProducts.isEmpty
+      body: allFavouriteProducts.isEmpty
           ? const Center(child: Text('No favourite products yet'))
           : Padding(
               padding: const EdgeInsets.all(16),
-              child: viewMode == ProductViewMode.grid
-                  ? ProductGrid(
-                      products: favouriteProducts,
-                      onProductTap: (product) {
-                        context.push('/product/${product.id}');
-                      },
-                    )
-                  : ProductList(
-                      products: favouriteProducts,
-                      onProductTap: (product) {
-                        context.push('/product/${product.id}');
-                      },
-                    ),
+              child: Column(
+                children: [
+                  CategoryFilter(
+                    categories: categories,
+                    selectedCategory: _selectedCategory,
+                    onCategorySelected: (category) {
+                      setState(() => _selectedCategory = category);
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                  Expanded(
+                    child: favouriteProducts.isEmpty
+                        ? const Center(
+                            child: Text('No favourites in this category'))
+                        : viewMode == ProductViewMode.grid
+                            ? ProductGrid(
+                                products: favouriteProducts,
+                                onProductTap: (product) {
+                                  context.push('/product/${product.id}');
+                                },
+                              )
+                            : ProductList(
+                                products: favouriteProducts,
+                                onProductTap: (product) {
+                                  context.push('/product/${product.id}');
+                                },
+                              ),
+                  ),
+                ],
+              ),
             ),
     );
   }
