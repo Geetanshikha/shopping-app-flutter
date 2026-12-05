@@ -14,11 +14,9 @@ dependencies:
 
   flutter_riverpod: ^2.6.1
   go_router: ^15.1.2
-  shared_preferences: ^2.5.3
-
   cupertino_icons: ^1.0.8
 
-  material_ui: any
+  material_ui: ^1.11.1
 dev_dependencies:
   flutter_test:
     sdk: flutter

@@ -116,9 +116,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               categories: _categories,
               selectedCategory: _selectedCategory,
               onCategorySelected: (category) {
+                FocusScope.of(context).unfocus();
                 setState(() => _selectedCategory = category);
               },
             ),
+            
             const SizedBox(height: 20),
             const Text(
               'Featured Products',

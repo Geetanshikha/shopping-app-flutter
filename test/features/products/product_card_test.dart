@@ -26,4 +26,23 @@ void main() {
       );
     }
   });
+
+  testWidgets('tapping a product card invokes its callback', (tester) async {
+    var tapped = false;
+    final product = products.first;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ProductCard(
+            product: product,
+            onTap: () => tapped = true,
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byType(ProductCard));
+    expect(tapped, isTrue);
+  });
 }

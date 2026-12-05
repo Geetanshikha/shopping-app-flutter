@@ -15,7 +15,10 @@ class ProductCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: onTap,
+      onTap: () {
+        FocusScope.of(context).unfocus();
+        onTap();
+      },
       child: Card(
         color: const Color(0xFF1E1E1E),
         elevation: 2,

@@ -6,7 +6,7 @@ class AppTheme {
   static final ThemeData darkTheme = ThemeData(
     useMaterial3: true,
     brightness: Brightness.dark,
-    scaffoldBackgroundColor: const Color.fromARGB(255, 161, 79, 177),
+    scaffoldBackgroundColor: const Color(0xFF121212),
     colorScheme: ColorScheme.fromSeed(
       seedColor: const Color.fromARGB(255, 101, 94, 183),
       brightness: Brightness.dark,

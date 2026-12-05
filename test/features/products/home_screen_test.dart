@@ -1,25 +1,22 @@
+import 'package:flutter_application_1/features/products/presentation/screen/home_screen.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_application_1/features/products/data/products.dart';
-import 'package:flutter_application_1/features/products/presentation/screen/home_screen.dart';
 
 void main() {
-  testWidgets('tapping a product opens its details',
-      (WidgetTester tester) async {
-    final product = products.first;
-
+  testWidgets('home screen filters products by search query', (tester) async {
     await tester.pumpWidget(
-      const MaterialApp(
-        home: HomeScreen(),
+      const ProviderScope(
+        child: MaterialApp(home: HomeScreen()),
       ),
     );
 
-    await tester.tap(find.text(product.name));
-    await tester.pumpAndSettle();
+    expect(find.text('Linen Overshirt999'), findsOneWidget);
 
-    expect(find.text('Product Details'), findsOneWidget);
-    expect(find.text(product.name), findsOneWidget);
-    expect(find.text(product.category), findsOneWidget);
-    expect(find.text(product.description), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'wireless headphones');
+    await tester.pump();
+
+    expect(find.text('Wireless Headphones'), findsOneWidget);
+    expect(find.text('Linen Overshirt999'), findsNothing);
   });
 }

@@ -1,4 +1,5 @@
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../features/products/presentation/screen/home_screen.dart';
 import '../../features/products/presentation/screen/product_details_screen.dart';
@@ -15,7 +16,12 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: '/product/:id',
       builder: (context, state) {
-        final productId = int .parse(state.pathParameters['id']!);
+        final productId = int.tryParse(state.pathParameters['id'] ?? '');
+        if (productId == null) {
+          return const Scaffold(
+            body: Center(child: Text('Product not found')),
+          );
+        }
         return ProductDetailsScreen(productId: productId);
       },
     ),

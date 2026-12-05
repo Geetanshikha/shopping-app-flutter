@@ -18,6 +18,7 @@ class ProductGrid extends StatelessWidget {
       behavior: const MaterialScrollBehavior().copyWith(overscroll: false),
       child: GridView.builder(
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        
         itemCount: products.length,
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 2,
