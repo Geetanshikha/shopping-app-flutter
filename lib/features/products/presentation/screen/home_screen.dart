@@ -1,8 +1,10 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/utils/search_utils.dart';
+import '../../../auth/application/auth_providers.dart';
+import '../../../../shared/widgets/app_notification.dart';
 import '../../application/product_providers.dart';
-import '../../domain/product.dart';
 import '../../../../shared/widgets/app_search_field.dart';
 import '../widgets/product_grid.dart';
 import '../widgets/product_list.dart';
@@ -17,36 +19,101 @@ class HomeScreen extends ConsumerStatefulWidget {
 }
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
+  final _scaffoldKey = GlobalKey<ScaffoldState>();
   String _searchQuery = '';
   String _selectedCategory = 'All';
+  Timer? _searchDebounce;
 
-  List<Product> get _visibleProducts {
-    final searchedProducts = filterBySearch(
-      ref.watch(productsProvider),
-      _searchQuery,
-      (product) => '${product.name} ${product.category} ${product.description}',
-    );
-
-    if (_selectedCategory == 'All') return searchedProducts;
-
-    return searchedProducts
-        .where((product) => product.category == _selectedCategory)
-        .toList();
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(() {
+      ref.read(productsStateProvider.notifier).loadFirstPage();
+    });
   }
 
-  List<String> get _categories => [
-        'All',
-        ...ref
-            .watch(productsProvider)
-            .map((product) => product.category)
-            .toSet(),
-      ];
+  @override
+  void dispose() {
+    _searchDebounce?.cancel();
+    super.dispose();
+  }
+
+  void _searchProducts(String query) {
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(const Duration(milliseconds: 350), () {
+      ref.read(productsStateProvider.notifier).loadFirstPage(
+            search: query,
+            category: _selectedCategory,
+          );
+    });
+  }
+
+  void _openProfile() {
+    _scaffoldKey.currentState?.openEndDrawer();
+    ref.read(authProvider.notifier).getCurrentUser();
+  }
+
+  Future<void> _logout() async {
+    Navigator.of(context).pop();
+    await ref.read(authProvider.notifier).logout();
+    if (!mounted) return;
+    AppNotification.show(context, message: 'Logged out successfully');
+    context.go('/login');
+  }
 
   @override
   Widget build(BuildContext context) {
+    final productState = ref.watch(productsStateProvider);
+    final products = productState.products;
     final viewMode = ref.watch(productViewModeProvider);
+    final authState = ref.watch(authProvider);
 
     return Scaffold(
+      key: _scaffoldKey,
+      endDrawer: Drawer(
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: authState.isProfileLoading
+                ? const Center(child: CircularProgressIndicator())
+                : authState.profileErrorMessage != null
+                    ? Center(child: Text(authState.profileErrorMessage!))
+                    : authState.profile == null
+                        ? const Center(child: Text('Profile unavailable'))
+                        : Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Icon(
+                                Icons.account_circle,
+                                size: 72,
+                              ),
+                              const SizedBox(height: 20),
+                              Text(
+                                authState.profile!.name,
+                                style: const TextStyle(
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                authState.profile!.email,
+                                style: const TextStyle(color: Colors.grey),
+                              ),
+                              const Spacer(),
+                              SizedBox(
+                                width: double.infinity,
+                                child: OutlinedButton.icon(
+                                  onPressed: _logout,
+                                  icon: const Icon(Icons.logout),
+                                  label: const Text('Log out'),
+                                ),
+                              ),
+                            ],
+                          ),
+          ),
+        ),
+      ),
       appBar: AppBar(
         backgroundColor: const Color(0xFF121212),
         title: const Text(
@@ -90,6 +157,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               color: Colors.white,
             ),
           ),
+          IconButton(
+            onPressed: _openProfile,
+            tooltip: 'Profile',
+            icon: const Icon(
+              Icons.account_circle_outlined,
+              color: Colors.white,
+            ),
+          ),
         ],
       ),
       body: Padding(
@@ -109,18 +184,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               hintText: 'Search products...',
               onChanged: (query) {
                 setState(() => _searchQuery = query);
+                _searchProducts(query);
               },
             ),
             const SizedBox(height: 24),
             CategoryFilter(
-              categories: _categories,
+              categories: productState.categories,
               selectedCategory: _selectedCategory,
               onCategorySelected: (category) {
                 FocusScope.of(context).unfocus();
                 setState(() => _selectedCategory = category);
+                ref.read(productsStateProvider.notifier).loadFirstPage(
+                      search: _searchQuery,
+                      category: category,
+                    );
               },
             ),
-            
             const SizedBox(height: 20),
             const Text(
               'Featured Products',
@@ -132,21 +211,35 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
             const SizedBox(height: 16),
             Expanded(
-              child: _visibleProducts.isEmpty
-                  ? const Center(child: Text('No products found'))
-                  : viewMode == ProductViewMode.grid
-                      ? ProductGrid(
-                          products: _visibleProducts,
-                          onProductTap: (product) {
-                            context.push('/product/${product.id}');
-                          },
-                        )
-                      : ProductList(
-                          products: _visibleProducts,
-                          onProductTap: (product) {
-                            context.push('/product/${product.id}');
-                          },
-                        ),
+              child: productState.isLoading
+                  ? const Center(child: CircularProgressIndicator())
+                  : productState.errorMessage != null && products.isEmpty
+                      ? Center(child: Text(productState.errorMessage!))
+                      : products.isEmpty
+                          ? const Center(child: Text('No products found'))
+                          : viewMode == ProductViewMode.grid
+                              ? ProductGrid(
+                                  products: products,
+                                  onEndReached: productState.isLoadingMore
+                                      ? null
+                                      : () => ref
+                                          .read(productsStateProvider.notifier)
+                                          .loadNextPage(),
+                                  onProductTap: (product) {
+                                    context.push('/product/${product.id}');
+                                  },
+                                )
+                              : ProductList(
+                                  products: products,
+                                  onEndReached: productState.isLoadingMore
+                                      ? null
+                                      : () => ref
+                                          .read(productsStateProvider.notifier)
+                                          .loadNextPage(),
+                                  onProductTap: (product) {
+                                    context.push('/product/${product.id}');
+                                  },
+                                ),
             ),
           ],
         ),

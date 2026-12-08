@@ -1,12 +1,24 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_application_1/features/products/data/products.dart';
+import 'package:flutter_application_1/core/utils/app_assets.dart';
+import 'package:flutter_application_1/features/products/domain/product.dart';
 import 'package:flutter_application_1/features/products/presentation/widgets/product_card.dart';
+
+Product testProduct() => const Product(
+      id: 1,
+      name: 'Test product',
+      image: AppAssets.linenOvershirt,
+      category: 'Test',
+      price: 1,
+      rating: 5,
+      description: 'Test product',
+    );
 
 void main() {
   testWidgets('each product card displays its product image',
       (WidgetTester tester) async {
-    for (final product in products) {
+    final product = testProduct();
+    for (final product in [product]) {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
@@ -29,7 +41,7 @@ void main() {
 
   testWidgets('tapping a product card invokes its callback', (tester) async {
     var tapped = false;
-    final product = products.first;
+    final product = testProduct();
 
     await tester.pumpWidget(
       MaterialApp(

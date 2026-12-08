@@ -6,6 +6,7 @@ import '../../../favourites/application/favourites_providers.dart';
 import '../../../cart/application/cart_providers.dart';
 import '../../domain/product.dart';
 import '../../../../shared/widgets/shimmer_asset_image.dart';
+import '../../../../shared/widgets/app_notification.dart';
 import 'package:go_router/go_router.dart';
 
 class ProductDetailsScreen extends ConsumerStatefulWidget {
@@ -23,25 +24,48 @@ class ProductDetailsScreen extends ConsumerStatefulWidget {
 
 class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
   int quantity = 1;
+  late Future<Product> _productFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _productFuture =
+        ref.read(productsRepositoryProvider).fetchProduct(widget.productId);
+  }
 
   @override
   Widget build(BuildContext context) {
-    final products = ref.watch(productsProvider);
-    final matchingProducts = products.where(
-      (product) => product.id == widget.productId,
+    return FutureBuilder<Product>(
+      future: _productFuture,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
+
+        if (snapshot.hasError || snapshot.data == null) {
+          return Scaffold(
+            appBar: AppBar(
+              leading: IconButton(
+                onPressed: context.pop,
+                icon: const Icon(Icons.arrow_back),
+              ),
+            ),
+            body: const Center(child: Text('Product not found')),
+          );
+        }
+
+        return _buildProductView(context, snapshot.data!);
+      },
     );
+  }
 
-    if (matchingProducts.isEmpty) {
-      return const Scaffold(
-        body: Center(
-          child: Text('Product not found'),
-        ),
-      );
-    }
-
-    final Product product = matchingProducts.first;
+  Widget _buildProductView(BuildContext context, Product product) {
     final isFavourite = ref.watch(
-      favouritesProvider.select((ids) => ids.contains(product.id)),
+      favouritesProvider.select(
+        (state) => state.favouriteIds.contains(product.id),
+      ),
     );
 
     return Scaffold(
@@ -58,8 +82,20 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
         title: const Text('Product Details'),
         actions: [
           IconButton(
-            onPressed: () {
-              ref.read(favouritesProvider.notifier).toggle(product.id);
+            onPressed: () async {
+              final updated = await ref
+                  .read(favouritesProvider.notifier)
+                  .toggleFavorite(product.id);
+              if (!context.mounted) return;
+              AppNotification.show(
+                context,
+                message: updated
+                    ? isFavourite
+                        ? 'Removed from favourites'
+                        : 'Added to favourites'
+                    : 'Could not update favourites',
+                isError: !updated,
+              );
             },
             tooltip:
                 isFavourite ? 'Remove from favourites' : 'Add to favourites',
@@ -237,16 +273,17 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
                         borderRadius: BorderRadius.circular(14),
                       ),
                     ),
-                    onPressed: () {
-                      ref
+                    onPressed: () async {
+                      final added = await ref
                           .read(cartProvider.notifier)
                           .addToCart(product, quantity);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            '$quantity x ${product.name} added to cart',
-                          ),
-                        ),
+                      if (!context.mounted) return;
+                      AppNotification.show(
+                        context,
+                        message: added
+                            ? 'Added successfully'
+                            : 'Could not add product to cart',
+                        isError: !added,
                       );
                     },
                     child: const Text(

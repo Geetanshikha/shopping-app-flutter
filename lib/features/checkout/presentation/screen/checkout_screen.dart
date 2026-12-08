@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../cart/application/cart_providers.dart';
+import '../../../../shared/widgets/app_notification.dart';
+import '../../data/checkout_repository.dart';
 
 class CheckoutScreen extends ConsumerStatefulWidget {
   const CheckoutScreen({super.key});
@@ -19,6 +21,9 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   final _cityController = TextEditingController();
   final _stateController = TextEditingController();
   final _postalCodeController = TextEditingController();
+  final _checkoutRepository = CheckoutRepository();
+  bool _isSubmitting = false;
+  String? _checkoutError;
 
   @override
   void dispose() {
@@ -61,23 +66,39 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   Future<void> _placeOrder() async {
     if (!_formKey.currentState!.validate()) return;
 
-    ref.read(cartProvider.notifier).clearCart();
+    setState(() {
+      _isSubmitting = true;
+      _checkoutError = null;
+    });
 
-    await showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Order placed'),
-        content: const Text('Your order has been placed successfully.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Done'),
-          ),
-        ],
-      ),
-    );
+    final shippingAddress = [
+      _addressController.text.trim(),
+      _cityController.text.trim(),
+      _stateController.text.trim(),
+      _postalCodeController.text.trim(),
+    ].join(', ');
 
-    if (mounted) context.go('/');
+    try {
+      final response = await _checkoutRepository.placeOrder(
+        shippingAddress: shippingAddress,
+        paymentMethod: 'cod',
+      );
+      ref.read(cartProvider.notifier).clearCart();
+
+      if (!mounted) return;
+      setState(() => _isSubmitting = false);
+      AppNotification.show(
+        context,
+        message: CheckoutRepository.successMessage(response),
+      );
+      context.go('/');
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _isSubmitting = false;
+        _checkoutError = CheckoutRepository.errorMessage(error);
+      });
+    }
   }
 
   @override
@@ -156,6 +177,13 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                   onFieldSubmitted: (_) => _placeOrder(),
                 ),
                 const SizedBox(height: 28),
+                if (_checkoutError != null) ...[
+                  Text(
+                    _checkoutError!,
+                    style: const TextStyle(color: Colors.redAccent),
+                  ),
+                  const SizedBox(height: 12),
+                ],
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -180,8 +208,14 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                   width: double.infinity,
                   height: 52,
                   child: ElevatedButton(
-                    onPressed: _placeOrder,
-                    child: const Text('Place order'),
+                    onPressed: _isSubmitting ? null : _placeOrder,
+                    child: _isSubmitting
+                        ? const SizedBox(
+                            height: 22,
+                            width: 22,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Text('Place order'),
                   ),
                 ),
               ],

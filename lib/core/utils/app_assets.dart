@@ -38,4 +38,26 @@ class AppAssets {
   static const String runningShoes = 'assets/images/products/running_shoes.jpg';
 
   static const String backpack = 'assets/images/products/backpack.jpg';
+
+  static String productImage(String? key) {
+    return switch (key) {
+      'linenOvershirt' => linenOvershirt,
+      'wirelessHeadphones' => wirelessHeadphones,
+      'ceramicLamp' => ceramicLamp,
+      'canvasSneakers' => canvasSneakers,
+      'smartwatch' => smartwatch,
+      'leatherWallet' => leatherWallet,
+      'bluetoothSpeaker' => bluetoothSpeaker,
+      'mechanicalKeyboard' => mechanicalKeyboard,
+      'stainlessSteelBottle' => stainlessSteelBottle,
+      'denimjacket' => denimjacket,
+      'gamingMouse' => gamingMouse,
+      'candles' => candles,
+      'runningShoes' => runningShoes,
+      'earbuds' => earbuds,
+      'backpack' => backpack,
+      'deskorganiser' => deskorganiser,
+      _ => backpack,
+    };
+  }
 }

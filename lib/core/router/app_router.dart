@@ -6,9 +6,20 @@ import '../../features/products/presentation/screen/product_details_screen.dart'
 import '../../features/favourites/presentation/screen/favourites_screen.dart';
 import '../../features/cart/presentation/screen/cart_screen.dart';
 import '../../features/checkout/presentation/screen/checkout_screen.dart';
+import '../../features/auth/presentation/screen/login_screen.dart';
+import '../../features/auth/presentation/screen/signup_screen.dart';
 
 final GoRouter appRouter = GoRouter(
+  initialLocation: '/login',
   routes: [
+    GoRoute(
+      path: '/login',
+      builder: (context, state) => const LoginScreen(),
+    ),
+    GoRoute(
+      path: '/signup',
+      builder: (context, state) => const SignupScreen(),
+    ),
     GoRoute(
       path: '/',
       builder: (context, state) => const HomeScreen(),
