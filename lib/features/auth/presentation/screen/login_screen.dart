@@ -18,18 +18,34 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
+  bool _isRestoringSession = true;
 
   @override
   void initState() {
     super.initState();
-    Future.microtask(() async {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _restoreSession();
+    });
+  }
+
+  Future<void> _restoreSession() async {
+    try {
       final restored = await ref.read(authProvider.notifier).restoreSession();
-      if (restored && mounted) {
+      if (!mounted) return;
+
+      if (restored) {
         final lastRoute = await AppRouteMemory.read();
         if (!mounted) return;
         context.go(lastRoute ?? '/');
+        return;
       }
-    });
+
+      setState(() => _isRestoringSession = false);
+    } catch (_) {
+      if (mounted) {
+        setState(() => _isRestoringSession = false);
+      }
+    }
   }
 
   @override
@@ -69,6 +85,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final authState = ref.watch(authProvider);
+
+    if (_isRestoringSession || authState.isLoading) {
+      return const Scaffold(
+        body: Center(
+          child: CircularProgressIndicator(),
+        ),
+      );
+    }
     return Scaffold(
       body: SafeArea(
         child: Center(

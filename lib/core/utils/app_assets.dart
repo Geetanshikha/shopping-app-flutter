@@ -40,23 +40,41 @@ class AppAssets {
   static const String backpack = 'assets/images/products/backpack.jpg';
 
   static String productImage(String? key) {
-    return switch (key) {
+    final normalizedKey = key?.trim().split(RegExp(r'[/\\]')).last ?? '';
+
+    return switch (normalizedKey) {
       'linenOvershirt' => linenOvershirt,
+      'overshirt.webp' => linenOvershirt,
       'wirelessHeadphones' => wirelessHeadphones,
+      'headset.png' => wirelessHeadphones,
       'ceramicLamp' => ceramicLamp,
+      'lamp.webp' => ceramicLamp,
       'canvasSneakers' => canvasSneakers,
+      'sneaker.webp' => canvasSneakers,
       'smartwatch' => smartwatch,
+      'smart_watch.jpg' => smartwatch,
       'leatherWallet' => leatherWallet,
+      'wallet.jpg' => leatherWallet,
       'bluetoothSpeaker' => bluetoothSpeaker,
+      'bluetooth_speaker.jpg' => bluetoothSpeaker,
       'mechanicalKeyboard' => mechanicalKeyboard,
+      'mechanicalkeyboard.jpg' => mechanicalKeyboard,
       'stainlessSteelBottle' => stainlessSteelBottle,
+      'stainless_bottle.jpg' => stainlessSteelBottle,
       'denimjacket' => denimjacket,
+      'danim_jacket.jpg' => denimjacket,
       'gamingMouse' => gamingMouse,
+      'gaming_mouse.jpg' => gamingMouse,
       'candles' => candles,
+      'candles.jpg' => candles,
       'runningShoes' => runningShoes,
+      'running_shoes.jpg' => runningShoes,
       'earbuds' => earbuds,
+      'earbuds.jpg' => earbuds,
       'backpack' => backpack,
+      'backpack.jpg' => backpack,
       'deskorganiser' => deskorganiser,
+      'deskorganiser.jpg' => deskorganiser,
       _ => backpack,
     };
   }

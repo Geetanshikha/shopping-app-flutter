@@ -10,6 +10,7 @@ import '../widgets/product_grid.dart';
 import '../widgets/product_list.dart';
 import '../widgets/category_filter.dart';
 import 'package:go_router/go_router.dart';
+import '../../../cart/application/cart_providers.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -56,6 +57,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Future<void> _logout() async {
     Navigator.of(context).pop();
     await ref.read(authProvider.notifier).logout();
+    ref.read(cartProvider.notifier).clearCart();
     if (!mounted) return;
     AppNotification.show(context, message: 'Logged out successfully');
     context.go('/login');

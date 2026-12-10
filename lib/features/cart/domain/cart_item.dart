@@ -13,16 +13,27 @@ class CartItem {
   double get lineTotal => product.price * quantity;
 
   factory CartItem.fromJson(Map<String, dynamic> json) {
-    final productId = (json['product_id'] as num).toInt();
+    final nestedProduct = json['product'];
+    final productJson =
+        nestedProduct is Map ? Map<String, dynamic>.from(nestedProduct) : json;
+    final productId =
+        ((productJson['id'] ?? json['product_id']) as num).toInt();
     final product = Product(
       id: productId,
-      name: json['name'] as String? ?? 'Product',
-      category: json['category'] as String? ?? 'Product',
-      price: double.tryParse('${json['price']}') ?? 0,
-      rating: double.tryParse('${json['rating']}') ?? 0,
-      description: json['description'] as String? ?? '',
-      image: AppAssets.productImage(json['image'] as String?),
-      stock: (json['stock'] as num?)?.toInt() ?? 0,
+      name: productJson['name'] as String? ?? 'Product',
+      category: productJson['category'] as String? ?? 'Product',
+      price: double.tryParse('${productJson['price']}') ?? 0,
+      rating: double.tryParse('${productJson['rating']}') ?? 0,
+      description: productJson['description'] as String? ?? '',
+      image: AppAssets.productImage(
+        (productJson['image'] ??
+            json['image'] ??
+            productJson['image_url'] ??
+            json['image_url'] ??
+            productJson['product_image'] ??
+            json['product_image']) as String?,
+      ),
+      stock: (productJson['stock'] as num?)?.toInt() ?? 0,
     );
 
     return CartItem(
