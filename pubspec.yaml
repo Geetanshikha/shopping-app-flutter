@@ -35,4 +35,24 @@ flutter:
 
   assets:
     - assets/images/products/
+    - assets/images/products/toys&kids/
+    - assets/images/products/books&education/books/
+    - assets/images/products/books&education/e-books/
+    - assets/images/products/fashion/bags&luggage/
+    - assets/images/products/fashion/eyewear/
+    - assets/images/products/fashion/men'sclothing/
+    - assets/images/products/fashion/women'sclothing/
+    - assets/images/products/groceries/fruits&vegetables/
+    - assets/images/products/groceries/groceries&gourmet/
+    - assets/images/products/home&furniture/furniture/
+    - assets/images/products/home&furniture/garden&outdoor/
+    - assets/images/products/home&furniture/handicrafts/
+    - assets/images/products/home&furniture/home&kitchen/
+    - assets/images/products/home&furniture/homedecor/
+    - assets/images/products/mobile&electronics/headphones/
+    - assets/images/products/mobile&electronics/laptops/
+    - assets/images/products/mobile&electronics/smarthome/
+    - assets/images/products/mobile&electronics/smart_watches/
+    - assets/images/products/mobile&electronics/videogames/
+    - assets/images/products/sports&fitness/fitness&sports/
     - assets/images/logo/

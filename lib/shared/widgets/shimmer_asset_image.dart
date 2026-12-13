@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/utils/app_assets.dart';
+
 class ShimmerAssetImage extends StatefulWidget {
   const ShimmerAssetImage({
     super.key,
@@ -43,7 +45,7 @@ class _ShimmerAssetImageState extends State<ShimmerAssetImage>
       height: widget.height,
       width: widget.width,
       child: Image.asset(
-        widget.assetPath,
+        AppAssets.productImage(widget.assetPath),
         fit: widget.fit,
         frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
           if (wasSynchronouslyLoaded || frame != null) {

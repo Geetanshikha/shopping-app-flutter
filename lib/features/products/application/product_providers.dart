@@ -33,6 +33,7 @@ class ProductsState {
     this.errorMessage,
     this.search = '',
     this.category = 'All',
+    this.accessCounts = const {},
   });
 
   final List<Product> products;
@@ -44,6 +45,20 @@ class ProductsState {
   final String? errorMessage;
   final String search;
   final String category;
+  final Map<int, int> accessCounts;
+
+  List<Product> get topAccessedProducts {
+    if (accessCounts.isEmpty) return const [];
+
+    final sorted = [...products]..sort((a, b) {
+        final accessDifference =
+            (accessCounts[b.id] ?? 0).compareTo(accessCounts[a.id] ?? 0);
+        return accessDifference != 0
+            ? accessDifference
+            : b.rating.compareTo(a.rating);
+      });
+    return sorted.take(5).toList();
+  }
 
   ProductsState copyWith({
     List<Product>? products,
@@ -55,6 +70,7 @@ class ProductsState {
     String? errorMessage,
     String? search,
     String? category,
+    Map<int, int>? accessCounts,
     bool clearError = false,
   }) {
     return ProductsState(
@@ -67,6 +83,7 @@ class ProductsState {
       errorMessage: clearError ? null : errorMessage ?? this.errorMessage,
       search: search ?? this.search,
       category: category ?? this.category,
+      accessCounts: accessCounts ?? this.accessCounts,
     );
   }
 }
@@ -77,17 +94,36 @@ class ProductsNotifier extends Notifier<ProductsState> {
   @override
   ProductsState build() => const ProductsState();
 
+  void recordProductAccess(Product product) {
+    final accessCounts = {...state.accessCounts};
+    accessCounts.update(product.id, (count) => count + 1, ifAbsent: () => 1);
+    state = state.copyWith(accessCounts: accessCounts);
+  }
+
+  List<Product> _moveFashionToEnd(List<Product> products) {
+    final nonFashionProducts = products
+        .where((product) => product.category.toLowerCase() != 'fashion')
+        .toList();
+    final fashionProducts = products
+        .where((product) => product.category.toLowerCase() == 'fashion')
+        .toList();
+
+    return [...nonFashionProducts, ...fashionProducts];
+  }
+
   Future<void> loadFirstPage({
     String search = '',
     String category = 'All',
   }) async {
     final requestId = ++_requestId;
     final knownCategories = state.categories;
+    final knownAccessCounts = state.accessCounts;
     state = ProductsState(
       isLoading: true,
       categories: knownCategories,
       search: search,
       category: category,
+      accessCounts: knownAccessCounts,
     );
 
     try {
@@ -101,13 +137,20 @@ class ProductsNotifier extends Notifier<ProductsState> {
         ...knownCategories,
         ...result.products.map((product) => product.category),
       }.toList();
+      final fashionIndex = categories
+          .indexWhere((category) => category.toLowerCase() == 'fashion');
+      if (fashionIndex != -1) {
+        final fashionCategory = categories.removeAt(fashionIndex);
+        categories.add(fashionCategory);
+      }
       state = ProductsState(
-        products: result.products,
+        products: _moveFashionToEnd(result.products),
         categories: categories,
         page: result.page,
         hasMore: result.hasMore,
         search: search,
         category: category,
+        accessCounts: knownAccessCounts,
       );
     } catch (error) {
       if (requestId != _requestId) return;
@@ -115,6 +158,7 @@ class ProductsNotifier extends Notifier<ProductsState> {
         search: search,
         category: category,
         errorMessage: _messageFor(error),
+        accessCounts: knownAccessCounts,
       );
     }
   }
@@ -133,7 +177,7 @@ class ProductsNotifier extends Notifier<ProductsState> {
           );
       if (requestId != _requestId) return;
       state = state.copyWith(
-        products: [...state.products, ...result.products],
+        products: _moveFashionToEnd([...state.products, ...result.products]),
         page: result.page,
         hasMore: result.hasMore,
         isLoadingMore: false,

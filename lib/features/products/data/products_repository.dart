@@ -24,7 +24,7 @@ class ProductsRepository {
     String? search,
     String? category,
     int page = 1,
-    int limit = 20,
+    int limit = 100,
   }) async {
     final response = await _client.dio.get<Map<String, dynamic>>(
       ApiConfig.productsEndpoint,

@@ -6,9 +6,9 @@ import '../../../auth/application/auth_providers.dart';
 import '../../../../shared/widgets/app_notification.dart';
 import '../../application/product_providers.dart';
 import '../../../../shared/widgets/app_search_field.dart';
-import '../widgets/product_grid.dart';
 import '../widgets/product_list.dart';
 import '../widgets/category_filter.dart';
+import '../widgets/category_product_sections.dart';
 import 'package:go_router/go_router.dart';
 import '../../../cart/application/cart_providers.dart';
 
@@ -203,15 +203,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               },
             ),
             const SizedBox(height: 20),
-            const Text(
-              'Featured Products',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: Colors.white,
-              ),
-            ),
-            const SizedBox(height: 16),
             Expanded(
               child: productState.isLoading
                   ? const Center(child: CircularProgressIndicator())
@@ -220,25 +211,34 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       : products.isEmpty
                           ? const Center(child: Text('No products found'))
                           : viewMode == ProductViewMode.grid
-                              ? ProductGrid(
+                              ? CategoryProductSections(
                                   products: products,
-                                  onEndReached: productState.isLoadingMore
+                                  topProducts: productState.topAccessedProducts,
+                                  onEndReached: productState.isLoadingMore ||
+                                          !productState.hasMore
                                       ? null
                                       : () => ref
                                           .read(productsStateProvider.notifier)
                                           .loadNextPage(),
                                   onProductTap: (product) {
+                                    ref
+                                        .read(productsStateProvider.notifier)
+                                        .recordProductAccess(product);
                                     context.push('/product/${product.id}');
                                   },
                                 )
                               : ProductList(
                                   products: products,
-                                  onEndReached: productState.isLoadingMore
+                                  onEndReached: productState.isLoadingMore ||
+                                          !productState.hasMore
                                       ? null
                                       : () => ref
                                           .read(productsStateProvider.notifier)
                                           .loadNextPage(),
                                   onProductTap: (product) {
+                                    ref
+                                        .read(productsStateProvider.notifier)
+                                        .recordProductAccess(product);
                                     context.push('/product/${product.id}');
                                   },
                                 ),
