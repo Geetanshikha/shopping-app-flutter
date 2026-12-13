@@ -118,12 +118,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ),
       appBar: AppBar(
         backgroundColor: const Color(0xFF121212),
-        title: const Text(
-          'Kart',
-          style: TextStyle(
-            fontSize: 26,
-            fontWeight: FontWeight.bold,
-            color: Colors.white,
+        title: GestureDetector(
+          onTap: () => context.go('/'),
+          child: const Text(
+            'Kart',
+            style: TextStyle(
+              fontSize: 26,
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
+            ),
           ),
         ),
         actions: [
@@ -229,6 +232,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                 )
                               : ProductList(
                                   products: products,
+                                  topProducts: productState.topAccessedProducts,
                                   onEndReached: productState.isLoadingMore ||
                                           !productState.hasMore
                                       ? null
