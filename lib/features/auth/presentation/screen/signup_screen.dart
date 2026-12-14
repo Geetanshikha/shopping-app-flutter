@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../application/auth_providers.dart';
 import '../../../../shared/widgets/app_notification.dart';
+import '../../../../core/router/routes.dart';
+import '../../../../core/router/auth_redirect.dart';
 
 class SignupScreen extends ConsumerStatefulWidget {
   const SignupScreen({super.key});
@@ -58,6 +60,9 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
 
   Future<void> _createAccount() async {
     if (!_formKey.currentState!.validate()) return;
+    final destination = safeReturnLocation(
+      GoRouterState.of(context).uri.queryParameters['from'],
+    );
 
     final success = await ref.read(authProvider.notifier).signup(
           name: _nameController.text,
@@ -66,7 +71,10 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
         );
     if (success && mounted) {
       AppNotification.show(context, message: 'Signup successful');
-      context.go('/login');
+      final query = destination == null
+          ? ''
+          : '?from=${Uri.encodeComponent(destination)}';
+      context.go('${AppRoutes.login}$query');
     }
   }
 
@@ -75,7 +83,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          onPressed: () => context.go('/login'),
+          onPressed: () => context.go(_loginLocation(context)),
           icon: const Icon(Icons.arrow_back),
         ),
       ),
@@ -197,7 +205,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                       children: [
                         const Text('Already have an account?'),
                         TextButton(
-                          onPressed: () => context.go('/login'),
+                          onPressed: () => context.go(_loginLocation(context)),
                           child: const Text('Sign in'),
                         ),
                       ],
@@ -211,4 +219,13 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
       ),
     );
   }
+}
+
+String _loginLocation(BuildContext context) {
+  final from = safeReturnLocation(
+    GoRouterState.of(context).uri.queryParameters['from'],
+  );
+  return from == null
+      ? AppRoutes.login
+      : '${AppRoutes.login}?from=${Uri.encodeComponent(from)}';
 }

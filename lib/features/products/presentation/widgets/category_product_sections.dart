@@ -12,12 +12,14 @@ class CategoryProductSections extends StatelessWidget {
     required this.topProducts,
     required this.onProductTap,
     this.onEndReached,
+    this.storageKey = 'home-product-sections',
   });
 
   final List<Product> products;
   final List<Product> topProducts;
   final ValueChanged<Product> onProductTap;
   final VoidCallback? onEndReached;
+  final String? storageKey;
 
   @override
   Widget build(BuildContext context) {
@@ -39,6 +41,10 @@ class CategoryProductSections extends StatelessWidget {
         return false;
       },
       child: ListView(
+        key: storageKey == null
+            ? null
+            : PageStorageKey<String>(storageKey!),
+        physics: const AlwaysScrollableScrollPhysics(),
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         children: [
           if (topProducts.isNotEmpty)

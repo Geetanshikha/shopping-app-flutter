@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../cart/application/cart_providers.dart';
 import '../../../../shared/widgets/app_notification.dart';
 import '../../data/checkout_repository.dart';
+import '../../../../core/router/routes.dart';
 
 class CheckoutScreen extends ConsumerStatefulWidget {
   const CheckoutScreen({super.key});
@@ -91,7 +92,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         context,
         message: CheckoutRepository.successMessage(response),
       );
-      context.go('/');
+      context.go(AppRoutes.home);
     } catch (error) {
       if (!mounted) return;
       setState(() {

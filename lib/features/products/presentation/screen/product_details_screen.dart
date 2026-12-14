@@ -39,7 +39,7 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
       future: _productFuture,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Scaffold(
+          return Scaffold(
             body: Center(child: CircularProgressIndicator()),
           );
         }

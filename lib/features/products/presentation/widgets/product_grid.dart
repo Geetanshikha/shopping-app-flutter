@@ -9,11 +9,13 @@ class ProductGrid extends StatelessWidget {
     required this.products,
     required this.onProductTap,
     this.onEndReached,
+    this.storageKey,
   });
 
   final List<Product> products;
   final ValueChanged<Product> onProductTap;
   final VoidCallback? onEndReached;
+  final String? storageKey;
 
   @override
   Widget build(BuildContext context) {
@@ -30,6 +32,10 @@ class ProductGrid extends StatelessWidget {
       child: ScrollConfiguration(
         behavior: const MaterialScrollBehavior().copyWith(overscroll: false),
         child: GridView.builder(
+          key: storageKey == null
+              ? null
+              : PageStorageKey<String>(storageKey!),
+          physics: const AlwaysScrollableScrollPhysics(),
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           itemCount: products.length,
           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(

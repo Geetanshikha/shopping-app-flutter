@@ -9,4 +9,5 @@ class ApiConfig {
   static const String favoritesEndpoint = '/api/favorites';
   static const String cartEndpoint = '/api/cart';
   static const String checkoutEndpoint = '/api/checkout';
+  static const String ordersEndpoint = '/api/orders';
 }

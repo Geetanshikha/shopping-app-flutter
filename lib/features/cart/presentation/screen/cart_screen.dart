@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../application/cart_providers.dart';
 import '../../../../shared/widgets/shimmer_asset_image.dart';
+import '../../../../core/router/routes.dart';
 
 class CartScreen extends ConsumerStatefulWidget {
   const CartScreen({super.key});
@@ -28,10 +29,6 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Cart'),
-        leading: IconButton(
-          onPressed: context.pop,
-          icon: const Icon(Icons.arrow_back),
-        ),
       ),
       body: cartState.isLoading
           ? const Center(child: CircularProgressIndicator())
@@ -43,6 +40,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                       children: [
                         Expanded(
                           child: ListView.builder(
+                            key: const PageStorageKey<String>('cart-items'),
                             padding: const EdgeInsets.all(16),
                             itemCount: cartItems.length,
                             itemBuilder: (context, index) {
@@ -147,7 +145,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                                   width: double.infinity,
                                   height: 50,
                                   child: ElevatedButton(
-                                    onPressed: () => context.push('/checkout'),
+                                    onPressed: () => context.push(AppRoutes.cartCheckout),
                                     child: const Text('Proceed to Checkout'),
                                   ),
                                 ),

@@ -6,17 +6,22 @@ class CategoryFilter extends StatelessWidget {
     required this.categories,
     required this.selectedCategory,
     required this.onCategorySelected,
+    this.storageKey,
   });
 
   final List<String> categories;
   final String selectedCategory;
   final ValueChanged<String> onCategorySelected;
+  final String? storageKey;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
       height: 40,
       child: ListView.separated(
+        key: storageKey == null
+            ? null
+            : PageStorageKey<String>(storageKey!),
         scrollDirection: Axis.horizontal,
         itemCount: categories.length,
         separatorBuilder: (context, index) => const SizedBox(width: 8),
