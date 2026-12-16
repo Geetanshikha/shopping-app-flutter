@@ -3,6 +3,7 @@ abstract final class AppRoutes {
   static const homeList = '/home/list';
   static const homeProduct = '/home/product/:id';
   static const favourites = '/favourites';
+  static const stores = '/stores';
   static const favouritesProduct = '/favourites/product/:id';
   static const cart = '/cart';
   static const cartCheckout = '/cart/checkout';

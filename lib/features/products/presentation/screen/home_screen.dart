@@ -67,9 +67,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isAuthenticated = ref.watch(authProvider).isAuthenticated;
     final productState = ref.watch(productsStateProvider);
     final products = productState.products;
-    final viewMode = widget.initialViewMode ?? ref.watch(productViewModeProvider);
+    final viewMode =
+        widget.initialViewMode ?? ref.watch(productViewModeProvider);
 
     return Scaffold(
       drawer: Drawer(
@@ -98,8 +100,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.settings_outlined,
-                    color: Colors.white70),
+                leading:
+                    const Icon(Icons.settings_outlined, color: Colors.white70),
                 title: const Text('Settings'),
                 onTap: () {
                   Navigator.of(context).pop();
@@ -107,11 +109,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 },
               ),
               const Spacer(),
-              ListTile(
-                leading: const Icon(Icons.logout, color: Colors.white70),
-                title: const Text('Logout'),
-                onTap: _logout,
-              ),
+              if (isAuthenticated)
+                ListTile(
+                  leading: const Icon(Icons.logout, color: Colors.white70),
+                  title: const Text('Logout'),
+                  onTap: _logout,
+                ),
               const SizedBox(height: 12),
             ],
           ),
@@ -187,8 +190,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           )
                         : products.isEmpty
                             ? ListView(
-                                physics:
-                                    const AlwaysScrollableScrollPhysics(),
+                                physics: const AlwaysScrollableScrollPhysics(),
                                 children: const [
                                   SizedBox(height: 240),
                                   Center(child: Text('No products found')),
@@ -203,8 +205,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                             !productState.hasMore
                                         ? null
                                         : () => ref
-                                            .read(productsStateProvider
-                                                .notifier)
+                                            .read(
+                                                productsStateProvider.notifier)
                                             .loadNextPage(),
                                     onProductTap: (product) {
                                       ref
@@ -229,8 +231,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                             !productState.hasMore
                                         ? null
                                         : () => ref
-                                            .read(productsStateProvider
-                                                .notifier)
+                                            .read(
+                                                productsStateProvider.notifier)
                                             .loadNextPage(),
                                     onProductTap: (product) {
                                       ref

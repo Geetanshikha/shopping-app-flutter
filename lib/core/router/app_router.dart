@@ -9,6 +9,7 @@ import '../../features/cart/application/cart_providers.dart';
 import '../../features/cart/presentation/screen/cart_screen.dart';
 import '../../features/checkout/presentation/screen/checkout_screen.dart';
 import '../../features/favourites/presentation/screen/favourites_screen.dart';
+import '../../features/stores/presentation/screen/stores_map_screen.dart';
 import '../../features/products/presentation/screen/home_screen.dart';
 import '../../features/products/presentation/screen/product_details_screen.dart';
 import '../../features/products/application/product_providers.dart';
@@ -22,6 +23,7 @@ final _homeNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'home');
 final _listNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'list');
 final _favouritesNavigatorKey =
     GlobalKey<NavigatorState>(debugLabel: 'favourites');
+final _storesNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'stores');
 final _cartNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'cart');
 final _profileNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'profile');
 
@@ -114,6 +116,15 @@ final routerProvider = Provider<GoRouter>((ref) {
             ],
           ),
           StatefulShellBranch(
+            navigatorKey: _storesNavigatorKey,
+            routes: [
+              GoRoute(
+                path: AppRoutes.stores,
+                builder: (context, state) => const StoresMapScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
             navigatorKey: _cartNavigatorKey,
             routes: [
               GoRoute(
@@ -176,6 +187,7 @@ class ScaffoldWithNavBar extends ConsumerWidget {
       _homeNavigatorKey,
       _listNavigatorKey,
       _favouritesNavigatorKey,
+      _storesNavigatorKey,
       _cartNavigatorKey,
       _profileNavigatorKey,
     ];
@@ -220,6 +232,11 @@ class ScaffoldWithNavBar extends ConsumerWidget {
               icon: Icon(Icons.favorite_border, color: Colors.white70),
               selectedIcon: Icon(Icons.favorite, color: Colors.white),
               label: 'Favourites',
+            ),
+            const NavigationDestination(
+              icon: Icon(Icons.store_outlined, color: Colors.white70),
+              selectedIcon: Icon(Icons.store, color: Colors.white),
+              label: 'Stores',
             ),
             NavigationDestination(
               icon: Badge(

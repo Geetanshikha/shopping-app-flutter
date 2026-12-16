@@ -49,6 +49,74 @@ class AppAssets {
     'psychologyofmoney.jpg':
         'assets/images/products/books&education/books/psychologyofmoney.jpg',
     'richdad.jpg': 'assets/images/products/books&education/books/richdad.jpg',
+    '7habitsofhighly.jpg':
+        'assets/images/products/books&education/books/7habitsofhighly.jpg',
+    '1984.jpg': 'assets/images/products/books&education/books/1984.jpg',
+    'animalfarm.jpg':
+        'assets/images/products/books&education/books/animalfarm.jpg',
+    'atomichabits.webp':
+        'assets/images/products/books&education/books/atomichabits.webp',
+    'briefhistoryoftime.jpg':
+        'assets/images/products/books&education/books/briefhistoryoftime.jpg',
+    'deepwork.jpg': 'assets/images/products/books&education/books/deepwork.jpg',
+    'discovery_of_india.webp':
+        'assets/images/products/books&education/books/discovery_of_india.webp',
+    'eat_that_frog.jpg':
+        'assets/images/products/books&education/books/eat_that_frog.jpg',
+    'endswithus.jpg':
+        'assets/images/products/books&education/books/endswithus.jpg',
+    'essentialism.jpg':
+        'assets/images/products/books&education/books/essentialism.jpg',
+    'greatgatsby.jpg':
+        'assets/images/products/books&education/books/greatgatsby.jpg',
+    'grit.jpg': 'assets/images/products/books&education/books/grit.jpg',
+    'homo_deus.avif':
+        'assets/images/products/books&education/books/homo_deus.avif',
+    'maketime.jpg': 'assets/images/products/books&education/books/maketime.jpg',
+    'midnightlibrary.jpg':
+        'assets/images/products/books&education/books/midnightlibrary.jpg',
+    'mindset.webp': 'assets/images/products/books&education/books/mindset.webp',
+    'origin_of_species.avif':
+        'assets/images/products/books&education/books/origin_of_species.avif',
+    'powerofhabit.jpg':
+        'assets/images/products/books&education/books/powerofhabit.jpg',
+    'sapiens.jpg': 'assets/images/products/books&education/books/sapiens.jpg',
+    'search_for_meaning.jpg':
+        'assets/images/products/books&education/books/search_for_meaning.jpg',
+    'start_with_why.jpg':
+        'assets/images/products/books&education/books/start_with_why.jpg',
+    'the_intelligent_investor.jpg':
+        'assets/images/products/books&education/books/the_intelligent_investor.jpg',
+    'the_richest_man_in_babylon.jpg':
+        'assets/images/products/books&education/books/the_richest_man_in_babylon.jpg',
+    'the_white_tiger.webp':
+        'assets/images/products/books&education/books/the_white_tiger.webp',
+    'the-5am-club-book.webp':
+        'assets/images/products/books&education/books/the-5am-club-book.webp',
+    'theartofhapiness.jpg':
+        'assets/images/products/books&education/books/theartofhapiness.jpg',
+    'thebookthief.jpg':
+        'assets/images/products/books&education/books/thebookthief.jpg',
+    'thefouragreements.jpg':
+        'assets/images/products/books&education/books/thefouragreements.jpg',
+    'theleanstartup.jpg':
+        'assets/images/products/books&education/books/theleanstartup.jpg',
+    'themillionairenext.jpg':
+        'assets/images/products/books&education/books/themillionairenext.jpg',
+    'themonkwhosoldferrari.jpg':
+        'assets/images/products/books&education/books/themonkwhosoldferrari.jpg',
+    'think&growrich.jpg':
+        'assets/images/products/books&education/books/think&growrich.jpg',
+    'tokillamockingbird.jpg':
+        'assets/images/products/books&education/books/tokillamockingbird.jpg',
+    'train_to_pakistan.jpg':
+        'assets/images/products/books&education/books/train_to_pakistan.jpg',
+    'wings_of_fire.jpg':
+        'assets/images/products/books&education/books/wings_of_fire.jpg',
+    'yourmoneyorlife.jpg':
+        'assets/images/products/books&education/books/yourmoneyorlife.jpg',
+    'zerotoone.jpg':
+        'assets/images/products/books&education/books/zerotoone.jpg',
     'datastructure-ebook.jpg':
         'assets/images/products/books&education/e-books/datastructure-ebook.jpg',
     'digitalmarket.png':
@@ -243,7 +311,8 @@ class AppAssets {
         'assets/images/products/toys&kids/kidseducationpuzzle.avif',
     'kidsremotecar.jpg': 'assets/images/products/toys&kids/kidsremotecar.jpg',
     'teddybear.png': 'assets/images/products/toys&kids/teddybear.png',
-    'kidspuzzle.jpg': 'assets/images/products/toys&kids/kidseducationpuzzle.avif',
+    'kidspuzzle.jpg':
+        'assets/images/products/toys&kids/kidseducationpuzzle.avif',
   };
 
   // Image keys currently returned by the products API. The API uses
@@ -325,9 +394,50 @@ class AppAssets {
     'ceramicBowl': 'ceramicbowl.jpg',
     'brassDiya': 'brassdiya.avif',
     'atomicHabits': 'atomichabit.jpg',
+
     'theAlchemist': 'alchemist.jpg',
+    'sevenHabits':'7habitsofhighly.jpg',
+    'nineteenEightyFour':'1984.jpg',
+    'animalFarm':'animalfarm.jpg',
+    'atomicHabitsWorkbook':'atomichabits.webp',
+    'briefHistoryOfTime':'briefhistoryoftime.jpg',
+    'deepWork':'deepwork.jpg',
+    'discoveryOfIndia':'discovery_of_india.webp',
+    'eatThatFrog':'eat_that_frog.jpg',
+    'itEndsWithUs':'endswithus.jpg',
+    'essentialism':'essentialism.jpg',
+    'greatGatsby': 'greatgatsby.jpg',
+    'grit': 'grit.jpg',
+    'homoDeus': 'homo_deus.avif',
+    'makeTime': 'maketime.jpg',
+    'midnightLibrary': 'midnightlibrary.jpg',
+    'mindset': 'mindset.webp',
+    'originOfSpecies': 'origin_of_species.avif',
+    'sapiens': 'sapiens.jpg',
+    'mansSearchForMeaning': 'search_for_meaning.jpg',
+    'startWithWhy': 'start_with_why.jpg',
+    'intelligentInvestor': 'the_intelligent_investor.jpg',
+    'richestManInBabylon': 'the_richest_man_in_babylon.jpg',
+    'whiteTiger': 'the_white_tiger.webp',
+    'fiveAmClub': 'the-5am-club-book.webp',
+    'artOfHappiness': 'theartofhapiness.jpg',
+    'bookThief': 'thebookthief.jpg',
+    'fourAgreements': 'thefouragreements.jpg',
+    'leanStartup': 'theleanstartup.jpg',
+    'millionaireNextDoor': 'themillionairenext.jpg',
+    'monkWhoSoldHisFerrari': 'themonkwhosoldferrari.jpg',
+    'thinkAndGrowRich': 'think&growrich.jpg',
+    'toKillAMockingbird': 'tokillamockingbird.jpg',
+    'trainToPakistan': 'train_to_pakistan.jpg',
+    'wingsOfFire': 'wings_of_fire.jpg',
+    'yourMoneyOrYourLife': 'yourmoneyorlife.jpg',
+    'zeroToOne': 'zerotoone.jpg',
+    'thePowerOfHabit': 'powerofhabit.jpg',
     'richDadPoorDad': 'richdad.jpg',
     'psychologyOfMoney': 'psychologyofmoney.jpg',
+
+
+
     'digitalMarketingEbook': 'digitalmarket.png',
     'pythonEbook': 'python-ebook.jpg',
     'webDevelopmentEbook': 'webdev-ebook.jpg',
@@ -378,6 +488,43 @@ class AppAssets {
       'runningShoes' => runningShoes,
       'backpack' => backpack,
       'alchemist.jpg' => products['alchemist.jpg']!,
+      'powerofhabit.jpg' => products['powerofhabit.jpg']!,
+      '7habitsofhighly.jpg' => products['7habitsofhighly.jpg']!,
+      '1984.jpg'=> products['1984.jpg']!,
+      'animalfarm.jpg' => products['animalfarm.jpg']!,
+      'atomichabits.webp'=> products['atomichabits.webp']!,
+      'briefhistoryoftime.jpg'=> products['briefhistoryoftime.jpg']!,
+      'deepwork.jpg' => products['deepwork.jpg']!,
+      'discovery_of_india.webp' => products['discovery_of_india.webp']!,
+      'eat_that_frog.jpg'=> products['eat_that_frog.jpg']!,
+      'endswithus.jpg'=> products['endswithus.jpg']!,
+      'essentialism.jpg'=>products['essentialism.jpg']!,
+      'greatgatsby.jpg' => products['greatgatsby.jpg']!,
+      'grit.jpg'=> products['grit.jpg']!,
+      'homo_deus.avif' => products['homo_deus.avif']!,
+      'maketime.jpg' => products['maketime.jpg']!,
+      'midnightlibrary.jpg'=> products['midnightlibrary.jpg']!,
+      'mindset.webp'=> products['mindset.webp']!,
+      'origin_of_species.avif' => products['origin_of_species.avif']!,
+      'sapiens.jpg' => products['sapiens.jpg']!,
+      'search_for_meaning.jpg'=> products['search_for_meaning.jpg']!,
+      'start_with_why.jpg' => products['start_with_why.jpg']!,
+      'the_intelligent_investor.jpg'=> products['the_intelligent_investor.jpg']!,
+      'the_richest_man_in_babylon.jpg' => products['the_richest_man_in_babylon.jpg']!,
+      'the_white_tiger.webp'=> products['the_white_tiger.webp']!,
+      'the-5am-club-book.webp'=> products['the-5am-club-book.webp']!,
+      'theartofhapiness.jpg'=> products['theartofhapiness.jpg']!,
+      'thebookthief.jpg' => products['thebookthief.jpg']!,
+      'thefouragreements.jpg'=> products['thefouragreements.jpg']!,
+      'theleanstartup.jpg'=> products['theleanstartup.jpg']!,
+      'themillionairenext.jpg'=> products['themillionairenext.jpg']!,
+      'themonkwhosoldferrari.jpg'=> products['themonkwhosoldferrari.jpg']!,
+      'think&growrich.jpg'=> products['think&growrich.jpg']!,
+      'tokillamockingbird.jpg'=> products['tokillamockingbird.jpg']!,
+      'train_to_pakistan.jpg'=> products['train_to_pakistan.jpg']!,
+      'wings_of_fire.jpg'=> products['wings_of_fire.jpg']!,
+      'yourmoneyorlife.jpg'=> products['yourmoneyorlife.jpg']!,
+      'zerotoone.jpg'=>products['zerotoone.jpg']!,
       'atomichabit.jpg' => products['atomichabit.jpg']!,
       'ikigai.jpg' => products['ikigai.jpg']!,
       'psychologyofmoney.jpg' => products['psychologyofmoney.jpg']!,
