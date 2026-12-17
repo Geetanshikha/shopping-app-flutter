@@ -24,7 +24,7 @@ class ProductsRepository {
     String? search,
     String? category,
     int page = 1,
-    int limit = 100,
+    int limit = 20,
   }) async {
     final response = await _client.dio.get<Map<String, dynamic>>(
       ApiConfig.productsEndpoint,
@@ -40,6 +40,29 @@ class ProductsRepository {
       throw const ProductApiException('The server returned no products.');
     }
 
+    return ProductPage.fromJson(response.data!);
+  }
+
+  Future<ProductPage> fetchSectionProducts({
+    String? search,
+    required String category,
+    required String subcategory,
+    int page = 1,
+    int limit = 20,
+  }) async {
+    final response = await _client.dio.get<Map<String, dynamic>>(
+      ApiConfig.productsEndpoint,
+      queryParameters: {
+        if (search != null && search.trim().isNotEmpty) 'search': search.trim(),
+        if (category != 'All') 'category': category,
+        if (subcategory != 'All') 'subCategory': subcategory,
+        'page': page,
+        'limit': limit,
+      },
+    );
+    if (response.data == null) {
+      throw const ProductApiException('The server returned no products.');
+    }
     return ProductPage.fromJson(response.data!);
   }
 }

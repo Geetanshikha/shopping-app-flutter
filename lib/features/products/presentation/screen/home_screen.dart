@@ -201,6 +201,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                     products: products,
                                     topProducts:
                                         productState.topAccessedProducts,
+                                    selectedCategory: _selectedCategory,
+                                    onViewMore: (title, category, subcategory) {
+                                      context.push(AppRoutes.homeSectionFor(
+                                        title: title,
+                                        category: category,
+                                        subcategory: subcategory,
+                                      ));
+                                    },
                                     onEndReached: productState.isLoadingMore ||
                                             !productState.hasMore
                                         ? null
@@ -227,6 +235,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                     products: products,
                                     topProducts:
                                         productState.topAccessedProducts,
+                                    selectedCategory: _selectedCategory,
+                                    onViewMore: (title, category, subcategory) {
+                                      context.push(AppRoutes.homeSectionFor(
+                                        title: title,
+                                        category: category,
+                                        subcategory: subcategory,
+                                      ));
+                                    },
                                     onEndReached: productState.isLoadingMore ||
                                             !productState.hasMore
                                         ? null

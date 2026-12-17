@@ -12,6 +12,7 @@ import '../../features/favourites/presentation/screen/favourites_screen.dart';
 import '../../features/stores/presentation/screen/stores_map_screen.dart';
 import '../../features/products/presentation/screen/home_screen.dart';
 import '../../features/products/presentation/screen/product_details_screen.dart';
+import '../../features/products/presentation/screen/section_products_screen.dart';
 import '../../features/products/application/product_providers.dart';
 import '../../features/profile/presentation/screen/profile_screen.dart';
 import '../../features/orders/presentation/screen/orders_screen.dart';
@@ -75,6 +76,15 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: AppRoutes.home,
                 builder: (context, state) => const HomeScreen(),
                 routes: [
+                  GoRoute(
+                    path: 'section',
+                    builder: (context, state) => SectionProductsScreen(
+                      title: state.uri.queryParameters['title'] ?? 'Products',
+                      category: state.uri.queryParameters['category'] ?? 'All',
+                      subcategory:
+                          state.uri.queryParameters['subCategory'] ?? 'All',
+                    ),
+                  ),
                   GoRoute(
                     path: 'product/:id',
                     builder: (context, state) => _productDetails(state),

@@ -32,9 +32,7 @@ class ProductGrid extends StatelessWidget {
       child: ScrollConfiguration(
         behavior: const MaterialScrollBehavior().copyWith(overscroll: false),
         child: GridView.builder(
-          key: storageKey == null
-              ? null
-              : PageStorageKey<String>(storageKey!),
+          key: storageKey == null ? null : PageStorageKey<String>(storageKey!),
           physics: const AlwaysScrollableScrollPhysics(),
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           itemCount: products.length,
@@ -42,7 +40,9 @@ class ProductGrid extends StatelessWidget {
             crossAxisCount: 2,
             crossAxisSpacing: 12,
             mainAxisSpacing: 12,
-            childAspectRatio: 0.68,
+            // The card includes a rating badge, description, and price chip.
+            // Give it enough vertical room to prevent bottom overflow.
+            childAspectRatio: 0.58,
           ),
           itemBuilder: (context, index) {
             final product = products[index];

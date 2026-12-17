@@ -32,6 +32,58 @@ class ProductCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // Rating and Product Name
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color.fromARGB(70, 31, 157, 85),
+                      border: Border.all(
+                        color: const Color.fromARGB(150, 86, 190, 130),
+                      ),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          product.rating.toStringAsFixed(1),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(width: 3),
+                        const Icon(
+                          Icons.star,
+                          size: 11,
+                          color: Color(0xFFFFC107),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      product.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+
               // Product Image
               ClipRRect(
                 borderRadius: BorderRadius.circular(12),
@@ -42,12 +94,12 @@ class ProductCard extends StatelessWidget {
                 ),
               ),
 
-              const SizedBox(height: 12),
+              const SizedBox(height: 6),
 
-              // Product Name
+              //Product Description
               Text(
-                product.name,
-                maxLines: 1,
+                product.description,
+                maxLines: 2,
                 overflow: TextOverflow.clip,
                 style: const TextStyle(
                   fontSize: 15,
@@ -56,38 +108,38 @@ class ProductCard extends StatelessWidget {
                 ),
               ),
 
-              const SizedBox(height: 10),
-
-              // Product Category
-              Text(
-                product.category,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 12,
-                  color: Colors.grey,
-                ),
-              ),
-
-              const SizedBox(height: 8),
-
               // Product Price and Arrow
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    '₹${product.price.toStringAsFixed(0)}',
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.bold,
+                  Chip(
+                    avatar: const Icon(
+                      Icons.sell_outlined,
+                      size: 14,
                       color: Colors.white,
                     ),
+                    label: Text(
+                      '₹${product.price.toStringAsFixed(0)}',
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
+                    backgroundColor: const Color.fromARGB(45, 128, 101, 232),
+                    padding: const EdgeInsets.symmetric(horizontal: 5),
+                    labelPadding: EdgeInsets.zero,
+                    visualDensity: VisualDensity.compact,
+                    side: const BorderSide(color: Color(0xFF8065E8)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
                   ),
-                  const Icon(
-                    Icons.arrow_forward_ios,
-                    size: 14,
-                    color: Color(0xFF8B80F9),
-                  ),
+                  // const Icon(
+                  //   Icons.arrow_forward_ios,
+                  //   size: 14,
+                  //   color: Color(0xFF8B80F9),
+                  // ),
                 ],
               ),
             ],

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/legacy.dart' show StateProvider;
 
 import '../data/products_repository.dart';
 import '../domain/product.dart';
+import '../domain/product_page.dart';
 
 final productsRepositoryProvider = Provider<ProductsRepository>((ref) {
   return ProductsRepository();
@@ -57,7 +58,7 @@ class ProductsState {
             ? accessDifference
             : b.rating.compareTo(a.rating);
       });
-    return sorted.take(5).toList();
+    return sorted.take(7).toList();
   }
 
   ProductsState copyWith({
@@ -111,6 +112,36 @@ class ProductsNotifier extends Notifier<ProductsState> {
     return [...nonFashionProducts, ...fashionProducts];
   }
 
+  Future<ProductPage> _fetchAllProducts({
+    required String search,
+    required String category,
+  }) async {
+    var page = await ref.read(productsRepositoryProvider).fetchProducts(
+          search: search,
+          category: category,
+          page: 1,
+          limit: 100,
+        );
+    final products = [...page.products];
+
+    while (page.hasMore) {
+      page = await ref.read(productsRepositoryProvider).fetchProducts(
+            search: search,
+            category: category,
+            page: page.page + 1,
+            limit: 100,
+          );
+      products.addAll(page.products);
+    }
+
+    return ProductPage(
+      products: products,
+      page: page.page,
+      limit: page.limit,
+      total: page.total,
+    );
+  }
+
   Future<void> loadFirstPage({
     String search = '',
     String category = 'All',
@@ -127,11 +158,14 @@ class ProductsNotifier extends Notifier<ProductsState> {
     );
 
     try {
-      final result = await ref.read(productsRepositoryProvider).fetchProducts(
-            search: search,
-            category: category,
-            page: 1,
-          );
+      final result = category == 'All'
+          ? await _fetchAllProducts(search: search, category: category)
+          : await ref.read(productsRepositoryProvider).fetchProducts(
+                search: search,
+                category: category,
+                page: 1,
+                limit: 100,
+              );
       if (requestId != _requestId) return;
       final categories = {
         ...knownCategories,
@@ -174,6 +208,7 @@ class ProductsNotifier extends Notifier<ProductsState> {
             search: state.search,
             category: state.category,
             page: state.page + 1,
+            limit: 100,
           );
       if (requestId != _requestId) return;
       state = state.copyWith(
