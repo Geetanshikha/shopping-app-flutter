@@ -46,7 +46,7 @@ class CategoryProductSections extends StatelessWidget {
         physics: const AlwaysScrollableScrollPhysics(),
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         addAutomaticKeepAlives: false,
-        cacheExtent: 400,
+        scrollCacheExtent: const ScrollCacheExtent.pixels(400),
         itemCount: groups.length + leading,
         itemBuilder: (context, index) {
           if (leading == 1 && index == 0) {
@@ -162,7 +162,7 @@ class _ProductRail extends StatelessWidget {
             scrollDirection: Axis.horizontal,
             primary: false,
             addAutomaticKeepAlives: false,
-            cacheExtent: 180,
+            scrollCacheExtent: const ScrollCacheExtent.pixels(180),
             itemExtent: _cardWidth + _cardGap,
             itemCount: itemCount,
             itemBuilder: (context, index) {

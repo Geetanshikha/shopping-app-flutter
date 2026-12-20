@@ -30,7 +30,7 @@ class ProductGrid extends StatelessWidget {
           physics: const AlwaysScrollableScrollPhysics(),
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           addAutomaticKeepAlives: false,
-          cacheExtent: 500,
+         scrollCacheExtent: const ScrollCacheExtent.pixels(500),
           itemCount: products.length,
           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 2,
