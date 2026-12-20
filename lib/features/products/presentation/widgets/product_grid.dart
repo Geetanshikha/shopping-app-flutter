@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/product.dart';
+import 'end_of_list_listener.dart';
 import 'product_card.dart';
 
 class ProductGrid extends StatelessWidget {
@@ -19,22 +20,17 @@ class ProductGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return NotificationListener<ScrollNotification>(
-      onNotification: (notification) {
-        final metrics = notification.metrics;
-        if (onEndReached != null &&
-            metrics.maxScrollExtent > 0 &&
-            metrics.extentAfter < 400) {
-          onEndReached!();
-        }
-        return false;
-      },
+    return EndOfListListener(
+      itemCount: products.length,
+      onEndReached: onEndReached,
       child: ScrollConfiguration(
         behavior: const MaterialScrollBehavior().copyWith(overscroll: false),
         child: GridView.builder(
           key: storageKey == null ? null : PageStorageKey<String>(storageKey!),
           physics: const AlwaysScrollableScrollPhysics(),
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          addAutomaticKeepAlives: false,
+          cacheExtent: 500,
           itemCount: products.length,
           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 2,
@@ -47,6 +43,7 @@ class ProductGrid extends StatelessWidget {
           itemBuilder: (context, index) {
             final product = products[index];
             return ProductCard(
+              key: ValueKey(product.id),
               product: product,
               onTap: () => onProductTap(product),
             );

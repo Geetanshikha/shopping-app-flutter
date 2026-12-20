@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../auth/application/auth_providers.dart';
 import '../../application/product_providers.dart';
+import '../../domain/product.dart';
 import '../../../../shared/widgets/app_search_field.dart';
 import '../widgets/product_list.dart';
 import '../widgets/category_filter.dart';
@@ -67,11 +68,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isAuthenticated = ref.watch(authProvider).isAuthenticated;
-    final productState = ref.watch(productsStateProvider);
-    final products = productState.products;
-    final viewMode =
-        widget.initialViewMode ?? ref.watch(productViewModeProvider);
+    final isAuthenticated =
+        ref.watch(authProvider.select((auth) => auth.isAuthenticated));
+    final categories =
+        ref.watch(productsStateProvider.select((state) => state.categories));
 
     return Scaffold(
       drawer: Drawer(
@@ -150,14 +150,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             AppSearchField(
               hintText: 'Search products...',
               onChanged: (query) {
-                setState(() => _searchQuery = query);
-                _searchProducts(query);
-              },
+              _searchQuery = query;
+              _searchProducts(query);
+            },
             ),
             const SizedBox(height: 24),
             CategoryFilter(
               storageKey: 'home-category-filter',
-              categories: productState.categories,
+              categories: categories,
               selectedCategory: _selectedCategory,
               onCategorySelected: (category) {
                 FocusScope.of(context).unfocus();
@@ -170,105 +170,112 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
             const SizedBox(height: 20),
             Expanded(
-              child: RefreshIndicator(
+              child: _HomeCatalog(
+                selectedCategory: _selectedCategory,
+                initialViewMode: widget.initialViewMode,
                 onRefresh: _refreshProducts,
-                child: productState.isLoading
-                    ? ListView(
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        children: const [
-                          SizedBox(height: 240),
-                          Center(child: CircularProgressIndicator()),
-                        ],
-                      )
-                    : productState.errorMessage != null && products.isEmpty
-                        ? ListView(
-                            physics: const AlwaysScrollableScrollPhysics(),
-                            children: [
-                              const SizedBox(height: 240),
-                              Center(child: Text(productState.errorMessage!)),
-                            ],
-                          )
-                        : products.isEmpty
-                            ? ListView(
-                                physics: const AlwaysScrollableScrollPhysics(),
-                                children: const [
-                                  SizedBox(height: 240),
-                                  Center(child: Text('No products found')),
-                                ],
-                              )
-                            : viewMode == ProductViewMode.grid
-                                ? CategoryProductSections(
-                                    products: products,
-                                    topProducts:
-                                        productState.topAccessedProducts,
-                                    selectedCategory: _selectedCategory,
-                                    onViewMore: (title, category, subcategory) {
-                                      context.push(AppRoutes.homeSectionFor(
-                                        title: title,
-                                        category: category,
-                                        subcategory: subcategory,
-                                      ));
-                                    },
-                                    onEndReached: productState.isLoadingMore ||
-                                            !productState.hasMore
-                                        ? null
-                                        : () => ref
-                                            .read(
-                                                productsStateProvider.notifier)
-                                            .loadNextPage(),
-                                    onProductTap: (product) {
-                                      ref
-                                          .read(productsStateProvider.notifier)
-                                          .recordProductAccess(product);
-                                      context.push(
-                                        widget.initialViewMode ==
-                                                ProductViewMode.list
-                                            ? AppRoutes.homeListProductFor(
-                                                product.id)
-                                            : AppRoutes.homeProductFor(
-                                                product.id),
-                                      );
-                                    },
-                                  )
-                                : ProductList(
-                                    storageKey: 'home-product-list',
-                                    products: products,
-                                    topProducts:
-                                        productState.topAccessedProducts,
-                                    selectedCategory: _selectedCategory,
-                                    onViewMore: (title, category, subcategory) {
-                                      context.push(AppRoutes.homeSectionFor(
-                                        title: title,
-                                        category: category,
-                                        subcategory: subcategory,
-                                      ));
-                                    },
-                                    onEndReached: productState.isLoadingMore ||
-                                            !productState.hasMore
-                                        ? null
-                                        : () => ref
-                                            .read(
-                                                productsStateProvider.notifier)
-                                            .loadNextPage(),
-                                    onProductTap: (product) {
-                                      ref
-                                          .read(productsStateProvider.notifier)
-                                          .recordProductAccess(product);
-                                      context.push(
-                                        widget.initialViewMode ==
-                                                ProductViewMode.list
-                                            ? AppRoutes.homeListProductFor(
-                                                product.id)
-                                            : AppRoutes.homeProductFor(
-                                                product.id),
-                                      );
-                                    },
-                                  ),
               ),
             ),
           ],
         ),
       ),
+    );
+  }
+}
+
+class _HomeCatalog extends ConsumerWidget {
+  const _HomeCatalog({
+    required this.selectedCategory,
+    required this.initialViewMode,
+    required this.onRefresh,
+  });
+
+  final String selectedCategory;
+  final ProductViewMode? initialViewMode;
+  final Future<void> Function() onRefresh;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isLoading =
+        ref.watch(productsStateProvider.select((state) => state.isLoading));
+    final errorMessage = ref
+        .watch(productsStateProvider.select((state) => state.errorMessage));
+    final products =
+        ref.watch(productsStateProvider.select((state) => state.products));
+    final topProducts = ref.watch(
+      productsStateProvider.select((state) => state.topAccessedProducts),
+    );
+    final hasMore =
+        ref.watch(productsStateProvider.select((state) => state.hasMore));
+    final isLoadingMore = ref
+        .watch(productsStateProvider.select((state) => state.isLoadingMore));
+    final viewMode = initialViewMode ?? ref.watch(productViewModeProvider);
+
+    void openSection(String title, String category, String subcategory) {
+      context.push(AppRoutes.homeSectionFor(
+        title: title,
+        category: category,
+        subcategory: subcategory,
+      ));
+    }
+
+    void openProduct(Product product) {
+      ref.read(productsStateProvider.notifier).recordProductAccess(product);
+      context.push(
+        initialViewMode == ProductViewMode.list
+            ? AppRoutes.homeListProductFor(product.id)
+            : AppRoutes.homeProductFor(product.id),
+      );
+    }
+
+    final onEndReached = isLoadingMore || !hasMore
+        ? null
+        : () => ref.read(productsStateProvider.notifier).loadNextPage();
+
+    return RefreshIndicator(
+      onRefresh: onRefresh,
+      child: isLoading
+          ? ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              children: const [
+                SizedBox(height: 240),
+                Center(child: CircularProgressIndicator()),
+              ],
+            )
+          : errorMessage != null && products.isEmpty
+              ? ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  children: [
+                    const SizedBox(height: 240),
+                    Center(child: Text(errorMessage)),
+                  ],
+                )
+              : products.isEmpty
+                  ? ListView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      children: const [
+                        SizedBox(height: 240),
+                        Center(child: Text('No products found')),
+                      ],
+                    )
+                  : viewMode == ProductViewMode.grid
+                      ? CategoryProductSections(
+                          products: products,
+                          topProducts: topProducts,
+                          selectedCategory: selectedCategory,
+                          onViewMore: openSection,
+                          onEndReached: onEndReached,
+                          onProductTap: openProduct,
+                        )
+                      : ProductList(
+                          storageKey: 'home-product-list',
+                          products: products,
+                          topProducts: topProducts,
+                          selectedCategory: selectedCategory,
+                          onViewMore: openSection,
+                          onEndReached: onEndReached,
+                          onProductTap: openProduct,
+                        ),
     );
   }
 }

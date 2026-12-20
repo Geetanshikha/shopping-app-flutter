@@ -467,6 +467,10 @@ class AppAssets {
   };
 
   static String productImage(String? key) {
+    // Product records already store the resolved asset path. Skipping the
+    // lookup keeps image rebuilds cheap while the catalogue is scrolling.
+    if (key != null && key.startsWith('assets/')) return key;
+
     final normalizedKey = key?.trim().split(RegExp(r'[/\\]')).last ?? '';
 
     return switch (normalizedKey) {

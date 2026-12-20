@@ -38,6 +38,10 @@ class _SectionProductsScreenState extends ConsumerState<SectionProductsScreen> {
   String? _error;
   String _sort = 'Relevance';
   int _requestId = 0;
+  Future<void>? _nextPageTask;
+  List<Product>? _visibleCache;
+  List<Product>? _visibleSource;
+  String? _visibleSort;
 
   @override
   void initState() {
@@ -54,6 +58,7 @@ class _SectionProductsScreenState extends ConsumerState<SectionProductsScreen> {
 
   Future<void> _loadFirstPage() async {
     final requestId = ++_requestId;
+    _nextPageTask = null;
     setState(() {
       _loading = true;
       _loadingMore = false;
@@ -87,44 +92,60 @@ class _SectionProductsScreenState extends ConsumerState<SectionProductsScreen> {
     }
   }
 
-  Future<void> _loadNextPage() async {
-  if (_loading || _loadingMore || !_hasMore) return;
+  Future<void> _loadNextPage() {
+    final inFlight = _nextPageTask;
+    if (inFlight != null) return inFlight;
+    if (_loading || _loadingMore || !_hasMore) return Future<void>.value();
 
-  // No setState here: nothing on screen uses _loadingMore,
-  // and this can be called while the grid is being laid out.
-  _loadingMore = true;
-  final requestId = _requestId;
-
-  // Wait for the current frame to finish.
-  await WidgetsBinding.instance.endOfFrame;
-  if (!mounted || requestId != _requestId) return;
-
-  try {
-    final result =
-        await ref.read(productsRepositoryProvider).fetchSectionProducts(
-              search: _searchController.text,
-              category: widget.category,
-              subcategory: widget.subcategory,
-              page: _page + 1,
-              limit: 20,
-            );
-    if (!mounted || requestId != _requestId) return;
-    setState(() {
-      _products = [..._products, ..._onlyThisSubcategory(result.products)];
-      _page = result.page;
-      _hasMore = result.hasMore;
-      _loadingMore = false;
-    });
-  } catch (error) {
-    if (!mounted || requestId != _requestId) return;
-    setState(() {
-      _loadingMore = false;
-      _error = _messageFor(error);
+    _loadingMore = true;
+    final requestId = _requestId;
+    final task = _fetchNextPage(requestId);
+    _nextPageTask = task;
+    return task.whenComplete(() {
+      if (identical(_nextPageTask, task)) _nextPageTask = null;
     });
   }
-}
+
+  Future<void> _fetchNextPage(int requestId) async {
+    try {
+      // The scroll listener can fire during layout. Wait until this frame
+      // finishes before publishing the next page.
+      await WidgetsBinding.instance.endOfFrame;
+      if (!mounted || requestId != _requestId) return;
+
+      final result =
+          await ref.read(productsRepositoryProvider).fetchSectionProducts(
+                search: _searchController.text,
+                category: widget.category,
+                subcategory: widget.subcategory,
+                page: _page + 1,
+                limit: 20,
+              );
+      if (!mounted || requestId != _requestId) return;
+      setState(() {
+        _products = [..._products, ..._onlyThisSubcategory(result.products)];
+        _page = result.page;
+        _hasMore = result.hasMore;
+        _loadingMore = false;
+      });
+    } catch (error) {
+      if (!mounted || requestId != _requestId) return;
+      setState(() {
+        _loadingMore = false;
+        _error = _messageFor(error);
+      });
+    } finally {
+      if (requestId == _requestId && _loadingMore) _loadingMore = false;
+    }
+  }
 
   List<Product> get _visibleProducts {
+    if (identical(_visibleSource, _products) &&
+        _visibleSort == _sort &&
+        _visibleCache != null) {
+      return _visibleCache!;
+    }
+
     final result = [..._products];
     switch (_sort) {
       case 'Price: low to high':
@@ -134,6 +155,9 @@ class _SectionProductsScreenState extends ConsumerState<SectionProductsScreen> {
       case 'Rating':
         result.sort((a, b) => b.rating.compareTo(a.rating));
     }
+    _visibleSource = _products;
+    _visibleSort = _sort;
+    _visibleCache = result;
     return result;
   }
 

@@ -1,9 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/product.dart';
+import 'end_of_list_listener.dart';
 import 'product_card.dart';
+import 'product_grouping.dart';
 
 const _homePreviewProductCount = 7;
+const _railHeight = 292.0;
+const _cardWidth = 180.0;
+const _cardGap = 12.0;
 
 /// Displays products grouped as Category > Subcategory, with one horizontal
 /// card deck per subcategory.
@@ -30,30 +35,22 @@ class CategoryProductSections extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final grouped = <String, Map<String, List<Product>>>{};
-    for (final product in products) {
-      grouped.putIfAbsent(product.category, () => <String, List<Product>>{});
-      grouped[product.category]!
-          .putIfAbsent(product.subcategory, () => [])
-          .add(product);
-    }
+    final groups = groupProducts(products);
+    final leading = topProducts.isNotEmpty ? 1 : 0;
 
-    return NotificationListener<ScrollNotification>(
-      onNotification: (notification) {
-        if (notification.depth == 0 &&
-            onEndReached != null &&
-            notification.metrics.extentAfter < 400) {
-          onEndReached!();
-        }
-        return false;
-      },
-      child: ListView(
+    return EndOfListListener(
+      itemCount: products.length,
+      onEndReached: onEndReached,
+      child: ListView.builder(
         key: storageKey == null ? null : PageStorageKey<String>(storageKey!),
         physics: const AlwaysScrollableScrollPhysics(),
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        children: [
-          if (topProducts.isNotEmpty)
-            Padding(
+        addAutomaticKeepAlives: false,
+        cacheExtent: 400,
+        itemCount: groups.length + leading,
+        itemBuilder: (context, index) {
+          if (leading == 1 && index == 0) {
+            return Padding(
               padding: const EdgeInsets.only(bottom: 28),
               child: _ProductRail(
                 title: 'Trending Now',
@@ -68,15 +65,25 @@ class CategoryProductSections extends StatelessWidget {
                             )
                         : null,
               ),
+            );
+          }
+
+          final groupIndex = index - leading;
+          final group = groups[groupIndex];
+          final nextStartsCategory = groupIndex + 1 < groups.length &&
+              groups[groupIndex + 1].showCategoryHeader;
+          return Padding(
+            padding: EdgeInsets.only(
+              bottom: nextStartsCategory || groupIndex == groups.length - 1
+                  ? 42
+                  : 18,
             ),
-          for (final categoryEntry in grouped.entries)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (group.showCategoryHeader) ...[
                   Text(
-                    categoryEntry.key,
+                    group.category,
                     style: const TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
@@ -84,41 +91,32 @@ class CategoryProductSections extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 14),
-                  for (final subcategoryEntry in categoryEntry.value.entries)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 18),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            subcategoryEntry.key,
-                            style: const TextStyle(
-                              fontSize: 14,
-                              color: Colors.grey,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          _ProductRail(
-                            products: subcategoryEntry.value,
-                            onProductTap: onProductTap,
-                            onViewMore: onViewMore != null &&
-                                    subcategoryEntry.value.length >
-                                        _homePreviewProductCount
-                                ? () => onViewMore!(
-                                      subcategoryEntry.key,
-                                      categoryEntry.key,
-                                      subcategoryEntry.key,
-                                    )
-                                : null,
-                          ),
-                        ],
-                      ),
-                    ),
                 ],
-              ),
+                Text(
+                  group.subcategory,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    color: Colors.grey,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                _ProductRail(
+                  products: group.products,
+                  onProductTap: onProductTap,
+                  onViewMore: onViewMore != null &&
+                          group.products.length > _homePreviewProductCount
+                      ? () => onViewMore!(
+                            group.subcategory,
+                            group.category,
+                            group.subcategory,
+                          )
+                      : null,
+                ),
+              ],
             ),
-        ],
+          );
+        },
       ),
     );
   }
@@ -142,54 +140,60 @@ class _ProductRail extends StatelessWidget {
     final visibleProductCount = products.length > _homePreviewProductCount
         ? _homePreviewProductCount
         : products.length;
+    final itemCount = visibleProductCount + (onViewMore == null ? 0 : 1);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (title != null) ...[
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  title!,
-                  style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
-                ),
-              ),
-            ],
+          Text(
+            title!,
+            style: const TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
+            ),
           ),
           const SizedBox(height: 12),
         ],
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              for (var index = 0;
-                  index < visibleProductCount + (onViewMore == null ? 0 : 1);
-                  index++) ...[
-                if (index > 0) const SizedBox(width: 12),
-                if (onViewMore != null && index == visibleProductCount)
-                  _ViewMoreTile(
+        SizedBox(
+          height: _railHeight,
+          child: ListView.builder(
+            scrollDirection: Axis.horizontal,
+            primary: false,
+            addAutomaticKeepAlives: false,
+            cacheExtent: 180,
+            itemExtent: _cardWidth + _cardGap,
+            itemCount: itemCount,
+            itemBuilder: (context, index) {
+              if (onViewMore != null && index == visibleProductCount) {
+                return Padding(
+                  padding: const EdgeInsets.only(right: _cardGap),
+                  child: _ViewMoreTile(
                     onTap: onViewMore!,
-                    // Only the Trending rail has a title, and it is mixed.
                     label: title == null
                         ? 'See all ${products.first.subcategory}'
                         : 'See all products',
-                  )
-                else
-                  SizedBox(
-                    width: 180,
+                  ),
+                );
+              }
+
+              final product = products[index];
+              return Padding(
+                padding: const EdgeInsets.only(right: _cardGap),
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: SizedBox(
+                    width: _cardWidth,
                     child: ProductCard(
-                      product: products[index],
-                      onTap: () => onProductTap(products[index]),
+                      key: ValueKey(product.id),
+                      product: product,
+                      onTap: () => onProductTap(product),
                     ),
                   ),
-              ],
-            ],
+                ),
+              );
+            },
           ),
         ),
       ],
@@ -210,8 +214,8 @@ class _ViewMoreTile extends StatelessWidget {
     final radius = BorderRadius.circular(16);
 
     return SizedBox(
-      width: 180,
-      height: 260, // match your ProductCard height
+      width: _cardWidth,
+      height: 260,
       child: Material(
         color: Colors.transparent,
         child: Ink(

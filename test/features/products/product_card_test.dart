@@ -1,3 +1,4 @@
+import 'package:flutter/painting.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_application_1/core/utils/app_assets.dart';
@@ -28,8 +29,10 @@ void main() {
       );
 
       final image = tester.widget<Image>(find.byType(Image));
+      final provider = image.image;
+      final asset = provider is ResizeImage ? provider.imageProvider : provider;
       expect(
-        image.image,
+        asset,
         isA<AssetImage>().having(
           (provider) => provider.assetName,
           'assetName',

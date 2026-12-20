@@ -24,7 +24,7 @@ final productViewModeProvider = StateProvider<ProductViewMode>((ref) {
 });
 
 class ProductsState {
-  const ProductsState({
+  ProductsState({
     this.products = const [],
     this.categories = const ['All'],
     this.page = 0,
@@ -35,7 +35,9 @@ class ProductsState {
     this.search = '',
     this.category = 'All',
     this.accessCounts = const {},
-  });
+    List<Product>? topAccessedProducts,
+  }) : topAccessedProducts = topAccessedProducts ??
+            _rankTop(products, accessCounts);
 
   final List<Product> products;
   final List<String> categories;
@@ -47,9 +49,13 @@ class ProductsState {
   final String search;
   final String category;
   final Map<int, int> accessCounts;
+  final List<Product> topAccessedProducts;
 
-  List<Product> get topAccessedProducts {
-    if (accessCounts.isEmpty) return const [];
+  static List<Product> _rankTop(
+    List<Product> products,
+    Map<int, int> accessCounts,
+  ) {
+    if (accessCounts.isEmpty || products.isEmpty) return const [];
 
     final sorted = [...products]..sort((a, b) {
         final accessDifference =
@@ -58,7 +64,7 @@ class ProductsState {
             ? accessDifference
             : b.rating.compareTo(a.rating);
       });
-    return sorted.take(7).toList();
+    return sorted.take(7).toList(growable: false);
   }
 
   ProductsState copyWith({
@@ -74,8 +80,12 @@ class ProductsState {
     Map<int, int>? accessCounts,
     bool clearError = false,
   }) {
+    final nextProducts = products ?? this.products;
+    final nextAccessCounts = accessCounts ?? this.accessCounts;
+    final reuseTop = identical(nextProducts, this.products) &&
+        identical(nextAccessCounts, this.accessCounts);
     return ProductsState(
-      products: products ?? this.products,
+      products: nextProducts,
       categories: categories ?? this.categories,
       page: page ?? this.page,
       hasMore: hasMore ?? this.hasMore,
@@ -84,16 +94,18 @@ class ProductsState {
       errorMessage: clearError ? null : errorMessage ?? this.errorMessage,
       search: search ?? this.search,
       category: category ?? this.category,
-      accessCounts: accessCounts ?? this.accessCounts,
+      accessCounts: nextAccessCounts,
+      topAccessedProducts: reuseTop ? topAccessedProducts : null,
     );
   }
 }
 
 class ProductsNotifier extends Notifier<ProductsState> {
   int _requestId = 0;
+  Future<void>? _nextPageTask;
 
   @override
-  ProductsState build() => const ProductsState();
+  ProductsState build() => ProductsState();
 
   void recordProductAccess(Product product) {
     final accessCounts = {...state.accessCounts};
@@ -115,6 +127,7 @@ class ProductsNotifier extends Notifier<ProductsState> {
   Future<ProductPage> _fetchAllProducts({
     required String search,
     required String category,
+    required int requestId,
   }) async {
     var page = await ref.read(productsRepositoryProvider).fetchProducts(
           search: search,
@@ -124,13 +137,14 @@ class ProductsNotifier extends Notifier<ProductsState> {
         );
     final products = [...page.products];
 
-    while (page.hasMore) {
+    while (page.hasMore && requestId == _requestId) {
       page = await ref.read(productsRepositoryProvider).fetchProducts(
             search: search,
             category: category,
             page: page.page + 1,
             limit: 100,
           );
+      if (requestId != _requestId) break;
       products.addAll(page.products);
     }
 
@@ -147,6 +161,7 @@ class ProductsNotifier extends Notifier<ProductsState> {
     String category = 'All',
   }) async {
     final requestId = ++_requestId;
+    _nextPageTask = null;
     final knownCategories = state.categories;
     final knownAccessCounts = state.accessCounts;
     state = ProductsState(
@@ -159,7 +174,11 @@ class ProductsNotifier extends Notifier<ProductsState> {
 
     try {
       final result = category == 'All'
-          ? await _fetchAllProducts(search: search, category: category)
+          ? await _fetchAllProducts(
+              search: search,
+              category: category,
+              requestId: requestId,
+            )
           : await ref.read(productsRepositoryProvider).fetchProducts(
                 search: search,
                 category: category,
@@ -197,10 +216,22 @@ class ProductsNotifier extends Notifier<ProductsState> {
     }
   }
 
-  Future<void> loadNextPage() async {
-    if (state.isLoading || state.isLoadingMore || !state.hasMore) return;
+  Future<void> loadNextPage() {
+    final inFlight = _nextPageTask;
+    if (inFlight != null) return inFlight;
+    if (state.isLoading || state.isLoadingMore || !state.hasMore) {
+      return Future<void>.value();
+    }
 
     final requestId = _requestId;
+    final task = _loadNextPage(requestId);
+    _nextPageTask = task;
+    return task.whenComplete(() {
+      if (identical(_nextPageTask, task)) _nextPageTask = null;
+    });
+  }
+
+  Future<void> _loadNextPage(int requestId) async {
     state = state.copyWith(isLoadingMore: true, clearError: true);
 
     try {

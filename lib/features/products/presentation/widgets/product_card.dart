@@ -14,7 +14,8 @@ class ProductCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return RepaintBoundary(
+      child: GestureDetector(
       onTap: () {
         FocusScope.of(context).unfocus();
         onTap();
@@ -30,6 +31,7 @@ class ProductCard extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Rating and Product Name
@@ -146,6 +148,7 @@ class ProductCard extends StatelessWidget {
           ),
         ),
       ),
+    ),
     );
   }
 }

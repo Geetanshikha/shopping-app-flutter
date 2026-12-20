@@ -23,6 +23,7 @@ class ShimmerAssetImage extends StatefulWidget {
 class _ShimmerAssetImageState extends State<ShimmerAssetImage>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
+  var _loaded = false;
 
   @override
   void initState() {
@@ -30,7 +31,16 @@ class _ShimmerAssetImageState extends State<ShimmerAssetImage>
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1200),
-    )..repeat();
+    );
+  }
+
+  @override
+  void didUpdateWidget(ShimmerAssetImage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.assetPath != widget.assetPath) {
+      _loaded = false;
+      _controller.stop();
+    }
   }
 
   @override
@@ -39,35 +49,80 @@ class _ShimmerAssetImageState extends State<ShimmerAssetImage>
     super.dispose();
   }
 
+  void _showShimmer() {
+    if (_loaded || _controller.isAnimating) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _loaded || _controller.isAnimating) return;
+      _controller.repeat();
+    });
+  }
+
+  void _hideShimmer() {
+    if (_loaded) return;
+    _loaded = true;
+    if (!_controller.isAnimating) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _controller.stop();
+    });
+  }
+
+  Widget _image(double logicalWidth, double logicalHeight) {
+    final devicePixelRatio = MediaQuery.devicePixelRatioOf(context);
+    final cacheWidth = _cachePixels(logicalWidth, devicePixelRatio);
+    final cacheHeight = _cachePixels(logicalHeight, devicePixelRatio);
+
+    return Image.asset(
+      AppAssets.productImage(widget.assetPath),
+      fit: widget.fit,
+      gaplessPlayback: true,
+      filterQuality: FilterQuality.low,
+      cacheWidth: cacheWidth,
+      cacheHeight: cacheHeight,
+      frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+        if (wasSynchronouslyLoaded || frame != null) {
+          _hideShimmer();
+          return child;
+        }
+        _showShimmer();
+        return _ShimmerPlaceholder(controller: _controller);
+      },
+      errorBuilder: (context, error, stackTrace) {
+        _hideShimmer();
+        return Container(
+          color: const Color(0xFF2A2A2A),
+          alignment: Alignment.center,
+          child: const Icon(
+            Icons.image_not_supported_outlined,
+            color: Colors.grey,
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return SizedBox(
       height: widget.height,
       width: widget.width,
-      child: Image.asset(
-        AppAssets.productImage(widget.assetPath),
-        fit: widget.fit,
-        frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
-          if (wasSynchronouslyLoaded || frame != null) {
-            return child;
-          }
-
-          return _ShimmerPlaceholder(controller: _controller);
-        },
-        errorBuilder: (context, error, stackTrace) {
-          debugPrint('IMAGE ERROR: $error');
-          return Container(
-            color: const Color(0xFF2A2A2A),
-            alignment: Alignment.center,
-            child: const Icon(
-              Icons.image_not_supported_outlined,
-              color: Colors.grey,
+      child: widget.width.isFinite
+          ? _image(widget.width, widget.height)
+          : LayoutBuilder(
+              builder: (context, constraints) {
+                final width = constraints.maxWidth.isFinite
+                    ? constraints.maxWidth
+                    : widget.width;
+                return _image(width, widget.height);
+              },
             ),
-          );
-        },
-      ),
     );
   }
+}
+
+int? _cachePixels(double logical, double devicePixelRatio) {
+  if (!logical.isFinite || logical <= 0 || devicePixelRatio <= 0) return null;
+  final pixels = (logical * devicePixelRatio).round();
+  return pixels > 0 ? pixels : null;
 }
 
 class _ShimmerPlaceholder extends StatelessWidget {

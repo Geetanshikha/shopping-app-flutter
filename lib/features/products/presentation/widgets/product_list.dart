@@ -2,8 +2,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../domain/product.dart';
 import '../../../../shared/widgets/shimmer_asset_image.dart';
+import 'end_of_list_listener.dart';
+import 'product_grouping.dart';
 
 const _listPreviewProductCount = 7;
+const _rowHeight = 100.0;
+const _rowWidth = 290.0;
+const _rowGap = 12.0;
 
 class ProductList extends StatelessWidget {
   const ProductList({
@@ -28,30 +33,22 @@ class ProductList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final grouped = <String, Map<String, List<Product>>>{};
-    for (final product in products) {
-      grouped.putIfAbsent(product.category, () => <String, List<Product>>{});
-      grouped[product.category]!
-          .putIfAbsent(product.subcategory, () => <Product>[])
-          .add(product);
-    }
+    final groups = groupProducts(products);
+    final leading = topProducts.isNotEmpty ? 1 : 0;
 
-    return NotificationListener<ScrollNotification>(
-      onNotification: (notification) {
-        if (notification.depth == 0 &&
-            onEndReached != null &&
-            notification.metrics.extentAfter < 400) {
-          onEndReached!();
-        }
-        return false;
-      },
-      child: ListView(
+    return EndOfListListener(
+      itemCount: products.length,
+      onEndReached: onEndReached,
+      child: ListView.builder(
         key: storageKey == null ? null : PageStorageKey<String>(storageKey!),
         physics: const AlwaysScrollableScrollPhysics(),
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        children: [
-          if (topProducts.isNotEmpty)
-            _Section(
+        addAutomaticKeepAlives: false,
+        cacheExtent: 400,
+        itemCount: groups.length + leading,
+        itemBuilder: (context, index) {
+          if (leading == 1 && index == 0) {
+            return _Section(
               title: 'Trending Now',
               products: topProducts,
               onProductTap: onProductTap,
@@ -63,15 +60,25 @@ class ProductList extends StatelessWidget {
                             'All',
                           )
                       : null,
+            );
+          }
+
+          final groupIndex = index - leading;
+          final group = groups[groupIndex];
+          final nextStartsCategory = groupIndex + 1 < groups.length &&
+              groups[groupIndex + 1].showCategoryHeader;
+          return Padding(
+            padding: EdgeInsets.only(
+              bottom: nextStartsCategory || groupIndex == groups.length - 1
+                  ? 24
+                  : 0,
             ),
-          for (final categoryEntry in grouped.entries)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (group.showCategoryHeader) ...[
                   Text(
-                    categoryEntry.key,
+                    group.category,
                     style: const TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
@@ -79,30 +86,29 @@ class ProductList extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 14),
-                  for (final subcategoryEntry in categoryEntry.value.entries)
-                    _Section(
-                      title: subcategoryEntry.key,
-                      products: subcategoryEntry.value,
-                      onProductTap: onProductTap,
-                      onViewMore: onViewMore != null &&
-                              subcategoryEntry.value.length >
-                                  _listPreviewProductCount
-                          ? () => onViewMore!(
-                                subcategoryEntry.key,
-                                categoryEntry.key,
-                                subcategoryEntry.key,
-                              )
-                          : null,
-                      titleStyle: const TextStyle(
-                        fontSize: 14,
-                        color: Colors.grey,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
                 ],
-              ),
+                _Section(
+                  title: group.subcategory,
+                  products: group.products,
+                  onProductTap: onProductTap,
+                  onViewMore: onViewMore != null &&
+                          group.products.length > _listPreviewProductCount
+                      ? () => onViewMore!(
+                            group.subcategory,
+                            group.category,
+                            group.subcategory,
+                          )
+                      : null,
+                  titleStyle: const TextStyle(
+                    fontSize: 14,
+                    color: Colors.grey,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
             ),
-        ],
+          );
+        },
       ),
     );
   }
@@ -128,6 +134,7 @@ class _Section extends StatelessWidget {
     final visibleProductCount = products.length > _listPreviewProductCount
         ? _listPreviewProductCount
         : products.length;
+    final itemCount = visibleProductCount + (onViewMore == null ? 0 : 1);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 18),
@@ -144,142 +151,176 @@ class _Section extends StatelessWidget {
                 ),
           ),
           const SizedBox(height: 8),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (var index = 0;
-                    index < visibleProductCount + (onViewMore == null ? 0 : 1);
-                    index++) ...[
-                  if (index > 0) const SizedBox(width: 12),
-                  if (onViewMore != null && index == visibleProductCount)
-                    _ListViewMoreTile(
+          SizedBox(
+            height: _rowHeight,
+            child: ListView.builder(
+              scrollDirection: Axis.horizontal,
+              primary: false,
+              addAutomaticKeepAlives: false,
+              cacheExtent: 200,
+              itemExtent: _rowWidth + _rowGap,
+              itemCount: itemCount,
+              itemBuilder: (context, index) {
+                if (onViewMore != null && index == visibleProductCount) {
+                  return Padding(
+                    padding: const EdgeInsets.only(right: _rowGap),
+                    child: Align(
+                    alignment: Alignment.topLeft,
+                    child: _ListViewMoreTile(
                       onTap: onViewMore!,
                       label: title == 'Trending Now'
                           ? 'See all products'
                           : 'See all $title',
-                    )
-                  else
-                    SizedBox(
-                      width: 290,
-                      child: Card(
-                        color: const Color.fromARGB(34, 232, 231, 237),
-                        elevation: 3,
-                        shadowColor: Colors.black54,
-                        margin: EdgeInsets.zero,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                          side: const BorderSide(
-                            color: Color.fromARGB(45, 255, 255, 255),
-                          ),
-                        ),
-                        clipBehavior: Clip.antiAlias,
-                        child: ListTile(
-                          dense: true,
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 6,
-                          ),
-                          onTap: () => onProductTap(products[index]),
-                          leading: ClipRRect(
-                            borderRadius: BorderRadius.circular(10),
-                            child: ShimmerAssetImage(
-                              assetPath: products[index].image,
-                              height: 72,
-                              width: 72,
-                            ),
-                          ),
-                          title: Row(
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 5,
-                                  vertical: 2,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: const Color.fromARGB(70, 31, 157, 85),
-                                  border: Border.all(
-                                    color:
-                                        const Color.fromARGB(150, 86, 190, 130),
-                                  ),
-                                  borderRadius: BorderRadius.circular(6),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      products[index].rating.toStringAsFixed(1),
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 10,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 3),
-                                    const Icon(
-                                      Icons.star,
-                                      size: 11,
-                                      color: Color(0xFFFFC107),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(width: 6),
-                              Expanded(
-                                child: Text(
-                                  products[index].name,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          subtitle: Text(
-                            products[index].description,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          trailing: Chip(
-                            avatar: const Icon(
-                              Icons.sell_outlined,
-                              size: 13,
-                              color: Colors.white,
-                            ),
-                            label: Text(
-                              '₹${products[index].price.toStringAsFixed(0)}',
-                              maxLines: 1,
-                              style: const TextStyle(
-                                fontSize: 12,
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            backgroundColor:
-                                const Color.fromARGB(45, 128, 101, 232),
-                            padding: const EdgeInsets.symmetric(horizontal: 3),
-                            labelPadding: EdgeInsets.zero,
-                            visualDensity: VisualDensity.compact,
-                            side: const BorderSide(color: Color(0xFF8065E8)),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(9),
-                            ),
-                          ),
-                        ),
-                      ),
                     ),
-                ],
-              ],
+                    ),
+                  );
+                }
+
+                final product = products[index];
+                return Padding(
+                  padding: const EdgeInsets.only(right: _rowGap),
+                  child: Align(
+                    alignment: Alignment.topLeft,
+                    child: _ListProductTile(
+                      key: ValueKey(product.id),
+                      product: product,
+                      onTap: () => onProductTap(product),
+                    ),
+                  ),
+                );
+              },
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _ListProductTile extends StatelessWidget {
+  const _ListProductTile({
+    super.key,
+    required this.product,
+    required this.onTap,
+  });
+
+  final Product product;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return RepaintBoundary(
+      child: SizedBox(
+        width: _rowWidth,
+        child: Card(
+          color: const Color.fromARGB(34, 232, 231, 237),
+          elevation: 3,
+          shadowColor: Colors.black54,
+          margin: EdgeInsets.zero,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+            side: const BorderSide(
+              color: Color.fromARGB(45, 255, 255, 255),
+            ),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: ListTile(
+            dense: true,
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 10,
+              vertical: 6,
+            ),
+            onTap: onTap,
+            leading: ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: ShimmerAssetImage(
+                assetPath: product.image,
+                height: 72,
+                width: 72,
+              ),
+            ),
+            title: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 5,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color.fromARGB(70, 31, 157, 85),
+                    border: Border.all(
+                      color: const Color.fromARGB(150, 86, 190, 130),
+                    ),
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        product.rating.toStringAsFixed(1),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(width: 3),
+                      const Icon(
+                        Icons.star,
+                        size: 11,
+                        color: Color(0xFFFFC107),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    product.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            subtitle: Text(
+              product.description,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            trailing: Chip(
+              avatar: const Icon(
+                Icons.sell_outlined,
+                size: 13,
+                color: Colors.white,
+              ),
+              label: Text(
+                '₹${product.price.toStringAsFixed(0)}',
+                maxLines: 1,
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              backgroundColor: const Color.fromARGB(45, 128, 101, 232),
+              padding: const EdgeInsets.symmetric(horizontal: 3),
+              labelPadding: EdgeInsets.zero,
+              visualDensity: VisualDensity.compact,
+              side: const BorderSide(color: Color(0xFF8065E8)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(9),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -299,7 +340,7 @@ class _ListViewMoreTile extends StatelessWidget {
 
     return SizedBox(
       width: 180,
-      height: 84, // match your list card height
+      height: 84,
       child: Material(
         color: Colors.transparent,
         child: Ink(
