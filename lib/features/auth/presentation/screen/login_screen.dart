@@ -41,9 +41,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       if (restored) {
         final lastRoute = await AppRouteMemory.read();
         if (!mounted) return;
-        context.go(requestedDestination ??
-            safeReturnLocation(lastRoute) ??
-            AppRoutes.home);
+        context.go(
+          requestedDestination ??
+              safeReturnLocation(lastRoute) ??
+              AppRoutes.home,
+        );
         return;
       }
 
@@ -89,9 +91,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       context.go(AppRoutes.home);
       return;
     }
-    context.go(isProtectedLocation(Uri.parse(destination))
-        ? AppRoutes.home
-        : destination);
+    context.go(
+      isProtectedLocation(Uri.parse(destination))
+          ? AppRoutes.home
+          : destination,
+    );
   }
 
   Widget _withBackHandling(Widget child) {

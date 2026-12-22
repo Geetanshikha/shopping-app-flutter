@@ -36,8 +36,8 @@ class ProductsState {
     this.category = 'All',
     this.accessCounts = const {},
     List<Product>? topAccessedProducts,
-  }) : topAccessedProducts = topAccessedProducts ??
-            _rankTop(products, accessCounts);
+  }) : topAccessedProducts =
+            topAccessedProducts ?? _rankTop(products, accessCounts);
 
   final List<Product> products;
   final List<String> categories;

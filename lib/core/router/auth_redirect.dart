@@ -20,7 +20,9 @@ String? safeReturnLocation(String? value) {
   if (value == null || value.isEmpty) return null;
 
   final destination = Uri.tryParse(value);
-  if (destination == null || destination.hasScheme || destination.host.isNotEmpty) {
+  if (destination == null ||
+      destination.hasScheme ||
+      destination.host.isNotEmpty) {
     return null;
   }
 

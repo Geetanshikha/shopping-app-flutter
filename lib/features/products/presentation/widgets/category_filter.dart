@@ -19,9 +19,7 @@ class CategoryFilter extends StatelessWidget {
     return SizedBox(
       height: 40,
       child: ListView.separated(
-        key: storageKey == null
-            ? null
-            : PageStorageKey<String>(storageKey!),
+        key: storageKey == null ? null : PageStorageKey<String>(storageKey!),
         scrollDirection: Axis.horizontal,
         itemCount: categories.length,
         separatorBuilder: (context, index) => const SizedBox(width: 8),

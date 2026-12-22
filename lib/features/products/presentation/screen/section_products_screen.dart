@@ -165,7 +165,9 @@ class _SectionProductsScreenState extends ConsumerState<SectionProductsScreen> {
     if (widget.subcategory == 'All') return products;
     final requested = widget.subcategory.trim().toLowerCase();
     return products
-        .where((product) => product.subcategory.trim().toLowerCase() == requested)
+        .where(
+          (product) => product.subcategory.trim().toLowerCase() == requested,
+        )
         .toList();
   }
 

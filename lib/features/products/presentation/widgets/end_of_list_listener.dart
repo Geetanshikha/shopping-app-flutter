@@ -38,8 +38,7 @@ class _EndOfListListenerState extends State<EndOfListListener> {
     }
 
     final metrics = notification.metrics;
-    final nearEnd =
-        metrics.maxScrollExtent > 0 && metrics.extentAfter < 480;
+    final nearEnd = metrics.maxScrollExtent > 0 && metrics.extentAfter < 480;
     if (!nearEnd) {
       _armed = true;
       return false;

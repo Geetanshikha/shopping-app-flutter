@@ -77,19 +77,20 @@ class _FavouritesScreenState extends ConsumerState<FavouritesScreen> {
                                         SizedBox(height: 240),
                                         Center(
                                           child: Text(
-                                              'No favourites in this category'),
+                                            'No favourites in this category',
+                                          ),
                                         ),
                                       ],
                                     )
                                   : CategoryProductSections(
-                                      storageKey:
-                                          'favourites-product-sections',
+                                      storageKey: 'favourites-product-sections',
                                       products: favouriteProducts,
                                       topProducts: const [],
                                       onProductTap: (product) {
                                         context.push(
                                           AppRoutes.favouritesProductFor(
-                                              product.id),
+                                            product.id,
+                                          ),
                                         );
                                       },
                                     ),

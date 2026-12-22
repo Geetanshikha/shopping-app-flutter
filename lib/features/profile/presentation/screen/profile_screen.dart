@@ -39,19 +39,24 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           : user == null
               ? Center(
                   child:
-                      Text(auth.profileErrorMessage ?? 'Profile unavailable'))
+                      Text(auth.profileErrorMessage ?? 'Profile unavailable'),
+                )
               : ListView(
                   key: const PageStorageKey<String>('profile-content'),
                   padding: const EdgeInsets.all(24),
                   children: [
                     const CircleAvatar(
-                        radius: 42, child: Icon(Icons.person, size: 46)),
+                      radius: 42,
+                      child: Icon(Icons.person, size: 46),
+                    ),
                     const SizedBox(height: 20),
                     Text(
                       user.name,
                       textAlign: TextAlign.center,
                       style: const TextStyle(
-                          fontSize: 24, fontWeight: FontWeight.bold),
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     Text(user.email, textAlign: TextAlign.center),

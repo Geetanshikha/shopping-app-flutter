@@ -154,11 +154,11 @@ class _Section extends StatelessWidget {
           SizedBox(
             height: _rowHeight,
             child: ListView.builder(
-             key: PageStorageKey<String>('rail-$title'),
+              key: PageStorageKey<String>('rail-$title'),
               scrollDirection: Axis.horizontal,
               primary: false,
               addAutomaticKeepAlives: false,
-             scrollCacheExtent: const ScrollCacheExtent.pixels(180),
+              scrollCacheExtent: const ScrollCacheExtent.pixels(180),
               itemExtent: _rowWidth + _rowGap,
               itemCount: itemCount,
               itemBuilder: (context, index) {
@@ -166,13 +166,13 @@ class _Section extends StatelessWidget {
                   return Padding(
                     padding: const EdgeInsets.only(right: _rowGap),
                     child: Align(
-                    alignment: Alignment.topLeft,
-                    child: _ListViewMoreTile(
-                      onTap: onViewMore!,
-                      label: title == 'Trending Now'
-                          ? 'See all products'
-                          : 'See all $title',
-                    ),
+                      alignment: Alignment.topLeft,
+                      child: _ListViewMoreTile(
+                        onTap: onViewMore!,
+                        label: title == 'Trending Now'
+                            ? 'See all products'
+                            : 'See all $title',
+                      ),
                     ),
                   );
                 }

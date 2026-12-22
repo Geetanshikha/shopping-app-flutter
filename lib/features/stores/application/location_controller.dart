@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
-import '../domain/store.dart';
 import 'dart:async';
 
 const defaultJaipurLocation = LatLng(26.9124, 75.7873);
@@ -103,6 +102,3 @@ class LocationController extends AsyncNotifier<LocationState> {
     }
   }
 }
-
-
-

@@ -82,9 +82,11 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                                                 IconButton(
                                                   onPressed: () => ref
                                                       .read(
-                                                          cartProvider.notifier)
+                                                        cartProvider.notifier,
+                                                      )
                                                       .decreaseQuantity(
-                                                          product.id),
+                                                        product.id,
+                                                      ),
                                                   icon:
                                                       const Icon(Icons.remove),
                                                 ),
@@ -92,9 +94,11 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                                                 IconButton(
                                                   onPressed: () => ref
                                                       .read(
-                                                          cartProvider.notifier)
+                                                        cartProvider.notifier,
+                                                      )
                                                       .increaseQuantity(
-                                                          product.id),
+                                                        product.id,
+                                                      ),
                                                   icon: const Icon(Icons.add),
                                                 ),
                                               ],
@@ -145,7 +149,8 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                                   width: double.infinity,
                                   height: 50,
                                   child: ElevatedButton(
-                                    onPressed: () => context.push(AppRoutes.cartCheckout),
+                                    onPressed: () =>
+                                        context.push(AppRoutes.cartCheckout),
                                     child: const Text('Proceed to Checkout'),
                                   ),
                                 ),

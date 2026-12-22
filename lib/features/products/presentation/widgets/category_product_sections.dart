@@ -36,14 +36,14 @@ class CategoryProductSections extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-  final groups = groupProducts(products);
+    final groups = groupProducts(products);
     final leading = topProducts.isNotEmpty ? 1 : 0;
 
     return EndOfListListener(
       itemCount: products.length,
       onEndReached: onEndReached,
       child: ListView.builder(
-          key: storageKey == null ? null : PageStorageKey<String>(storageKey!),
+        key: storageKey == null ? null : PageStorageKey<String>(storageKey!),
         physics: const AlwaysScrollableScrollPhysics(),
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         addAutomaticKeepAlives: false,
@@ -162,7 +162,7 @@ class _ProductRail extends StatelessWidget {
           child: ListView.builder(
             key: PageStorageKey<String>(
               'rail-${title ?? (products.isNotEmpty ? products.first.id.toString() : 'empty')}',
-            ), 
+            ),
             scrollDirection: Axis.horizontal,
             primary: false,
             addAutomaticKeepAlives: false,
@@ -236,8 +236,11 @@ class _ViewMoreTile extends StatelessWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.arrow_forward_rounded,
-                      color: _accent, size: 32),
+                  const Icon(
+                    Icons.arrow_forward_rounded,
+                    color: _accent,
+                    size: 32,
+                  ),
                   const SizedBox(height: 12),
                   const Text(
                     'View more',

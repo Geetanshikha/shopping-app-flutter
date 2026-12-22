@@ -22,8 +22,12 @@ class _StoresMapScreenState extends ConsumerState<StoresMapScreen> {
   List<_StoreDistance> _rankedStores(LatLng origin, List<Store> stores) {
     const distance = Distance();
     return stores
-        .map((s) => _StoreDistance(
-            s, distance.as(LengthUnit.Meter, origin, s.location) / 1000))
+        .map(
+          (s) => _StoreDistance(
+            s,
+            distance.as(LengthUnit.Meter, origin, s.location) / 1000,
+          ),
+        )
         .toList()
       ..sort((a, b) => a.kilometers.compareTo(b.kilometers));
   }
@@ -39,6 +43,7 @@ class _StoresMapScreenState extends ConsumerState<StoresMapScreen> {
     super.dispose();
   }
 
+  @override
   Widget build(BuildContext context) {
     ref.listen<AsyncValue<LocationState>>(
       locationControllerProvider,
@@ -115,7 +120,7 @@ class _StoresMapScreenState extends ConsumerState<StoresMapScreen> {
                     Polyline(
                       points: [
                         userLocation,
-                        (_selectedStore ?? ranked.first.store).location
+                        (_selectedStore ?? ranked.first.store).location,
                       ],
                       strokeWidth: 4,
                       color: const Color(0xFF8065E8),
@@ -129,8 +134,11 @@ class _StoresMapScreenState extends ConsumerState<StoresMapScreen> {
                       point: origin,
                       width: 46,
                       height: 46,
-                      child: const Icon(Icons.person_pin_circle,
-                          color: Colors.blue, size: 42),
+                      child: const Icon(
+                        Icons.person_pin_circle,
+                        color: Colors.blue,
+                        size: 42,
+                      ),
                     ),
                   for (final item in ranked)
                     Marker(
@@ -257,9 +265,13 @@ class _StoreDetailsCard extends StatelessWidget {
                 Row(
                   children: [
                     Expanded(
-                      child: Text(store.name,
-                          style: const TextStyle(
-                              fontSize: 18, fontWeight: FontWeight.bold)),
+                      child: Text(
+                        store.name,
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ),
                     IconButton(
                       tooltip: 'Close details',
@@ -268,13 +280,17 @@ class _StoreDetailsCard extends StatelessWidget {
                     ),
                   ],
                 ),
-                Text(store.address,
-                    style: const TextStyle(color: Colors.white70)),
+                Text(
+                  store.address,
+                  style: const TextStyle(color: Colors.white70),
+                ),
                 const SizedBox(height: 8),
                 Text(store.hours),
                 const SizedBox(height: 4),
-                Text(store.phone,
-                    style: const TextStyle(color: Colors.white70)),
+                Text(
+                  store.phone,
+                  style: const TextStyle(color: Colors.white70),
+                ),
               ],
             ),
           ),

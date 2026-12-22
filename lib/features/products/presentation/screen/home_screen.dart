@@ -150,9 +150,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             AppSearchField(
               hintText: 'Search products...',
               onChanged: (query) {
-              _searchQuery = query;
-              _searchProducts(query);
-            },
+                _searchQuery = query;
+                _searchProducts(query);
+              },
             ),
             const SizedBox(height: 24),
             CategoryFilter(
@@ -198,8 +198,8 @@ class _HomeCatalog extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final isLoading =
         ref.watch(productsStateProvider.select((state) => state.isLoading));
-    final errorMessage = ref
-        .watch(productsStateProvider.select((state) => state.errorMessage));
+    final errorMessage =
+        ref.watch(productsStateProvider.select((state) => state.errorMessage));
     final products =
         ref.watch(productsStateProvider.select((state) => state.products));
     final topProducts = ref.watch(
@@ -207,16 +207,18 @@ class _HomeCatalog extends ConsumerWidget {
     );
     final hasMore =
         ref.watch(productsStateProvider.select((state) => state.hasMore));
-    final isLoadingMore = ref
-        .watch(productsStateProvider.select((state) => state.isLoadingMore));
+    final isLoadingMore =
+        ref.watch(productsStateProvider.select((state) => state.isLoadingMore));
     final viewMode = initialViewMode ?? ref.watch(productViewModeProvider);
 
     void openSection(String title, String category, String subcategory) {
-      context.push(AppRoutes.homeSectionFor(
-        title: title,
-        category: category,
-        subcategory: subcategory,
-      ));
+      context.push(
+        AppRoutes.homeSectionFor(
+          title: title,
+          category: category,
+          subcategory: subcategory,
+        ),
+      );
     }
 
     void openProduct(Product product) {

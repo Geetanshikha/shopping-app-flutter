@@ -74,7 +74,8 @@ class AuthNotifier extends Notifier<AuthState> {
       return true;
     } catch (error) {
       state = AuthState(
-          errorMessage: AuthRepository.toAuthException(error).message);
+        errorMessage: AuthRepository.toAuthException(error).message,
+      );
       return false;
     }
   }
@@ -96,7 +97,8 @@ class AuthNotifier extends Notifier<AuthState> {
       return true;
     } catch (error) {
       state = AuthState(
-          errorMessage: AuthRepository.toAuthException(error).message);
+        errorMessage: AuthRepository.toAuthException(error).message,
+      );
       return false;
     }
   }

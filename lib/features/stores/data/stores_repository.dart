@@ -14,7 +14,7 @@ final realStoresProvider = FutureProvider<List<Store>>((ref) async {
       'https://overpass-api.de/api/interpreter',
       queryParameters: {
         'data': '[out:json][timeout:25];'
-           'nwr["shop"]["name"]'
+            'nwr["shop"]["name"]'
             '(around:5000,${user.latitude},${user.longitude});'
             'out center 100;',
       },
@@ -28,14 +28,16 @@ final realStoresProvider = FutureProvider<List<Store>>((ref) async {
       final lon = e['lon'] ?? e['center']?['lon'];
       if (tags?['name'] == null || lat == null || lon == null) continue;
 
-      stores.add(Store(
-        id: '${e['id']}',
-        name: tags['name'],
-        address: tags['addr:street'] ?? 'Address not available',
-        phone: tags['phone'] ?? 'Phone not available',
-        hours: tags['opening_hours'] ?? 'Hours not available',
-        location: LatLng((lat as num).toDouble(), (lon as num).toDouble()),
-      ));
+      stores.add(
+        Store(
+          id: '${e['id']}',
+          name: tags['name'],
+          address: tags['addr:street'] ?? 'Address not available',
+          phone: tags['phone'] ?? 'Phone not available',
+          hours: tags['opening_hours'] ?? 'Hours not available',
+          location: LatLng((lat as num).toDouble(), (lon as num).toDouble()),
+        ),
+      );
     }
     return stores.isEmpty ? sampleStores : stores;
   } catch (_) {

@@ -65,7 +65,9 @@ class _AppSearchFieldState extends State<AppSearchField> {
     );
 
     if (Localizations.of<MaterialLocalizations>(
-            context, MaterialLocalizations) !=
+          context,
+          MaterialLocalizations,
+        ) !=
         null) {
       return field;
     }

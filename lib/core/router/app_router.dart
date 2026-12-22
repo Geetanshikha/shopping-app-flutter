@@ -252,8 +252,10 @@ class ScaffoldWithNavBar extends ConsumerWidget {
               icon: Badge(
                 isLabelVisible: cartItemCount > 0,
                 label: Text('$cartItemCount'),
-                child: const Icon(Icons.shopping_cart_outlined,
-                    color: Colors.white70),
+                child: const Icon(
+                  Icons.shopping_cart_outlined,
+                  color: Colors.white70,
+                ),
               ),
               selectedIcon: Badge(
                 isLabelVisible: cartItemCount > 0,
