@@ -25,22 +25,13 @@ class ProductsRepository {
     String? category,
     int page = 1,
     int limit = 20,
-  }) async {
-    final response = await _client.dio.get<Map<String, dynamic>>(
-      ApiConfig.productsEndpoint,
-      queryParameters: {
-        if (search != null && search.trim().isNotEmpty) 'search': search.trim(),
-        if (category != null && category != 'All') 'category': category,
-        'page': page,
-        'limit': limit,
-      },
-    );
-
-    if (response.data == null) {
-      throw const ProductApiException('The server returned no products.');
-    }
-
-    return ProductPage.fromJson(response.data!);
+  }) {
+    return _fetchPage({
+      if (search != null && search.trim().isNotEmpty) 'search': search.trim(),
+      if (category != null && category != 'All') 'category': category,
+      'page': page,
+      'limit': limit,
+    });
   }
 
   Future<ProductPage> fetchSectionProducts({
@@ -49,21 +40,41 @@ class ProductsRepository {
     required String subcategory,
     int page = 1,
     int limit = 20,
-  }) async {
+  }) {
+    return _fetchPage({
+      if (search != null && search.trim().isNotEmpty) 'search': search.trim(),
+      if (category != 'All') 'category': category,
+      if (subcategory != 'All') 'subCategory': subcategory,
+      'page': page,
+      'limit': limit,
+    });
+  }
+
+  Future<ProductPage> _fetchPage(Map<String, dynamic> query) async {
     final response = await _client.dio.get<Map<String, dynamic>>(
       ApiConfig.productsEndpoint,
-      queryParameters: {
-        if (search != null && search.trim().isNotEmpty) 'search': search.trim(),
-        if (category != 'All') 'category': category,
-        if (subcategory != 'All') 'subCategory': subcategory,
-        'page': page,
-        'limit': limit,
-      },
+      queryParameters: query,
     );
+
     if (response.data == null) {
       throw const ProductApiException('The server returned no products.');
     }
-    return ProductPage.fromJson(response.data!);
+
+    return ProductPage.fromJson(_flatten(response.data!));
+  }
+
+  // category -> subcategory -> products  becomes one flat product list
+  Map<String, dynamic> _flatten(Map<String, dynamic> json) {
+    final groups = json['data'] as List<dynamic>? ?? [];
+
+    return {
+      ...json,
+      'data': [
+        for (final group in groups)
+          for (final sub in group['subcategories'] as List<dynamic>)
+            ...sub['products'] as List<dynamic>,
+      ],
+    };
   }
 }
 

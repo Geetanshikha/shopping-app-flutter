@@ -154,6 +154,7 @@ class _Section extends StatelessWidget {
           SizedBox(
             height: _rowHeight,
             child: ListView.builder(
+             key: PageStorageKey<String>('rail-$title'),
               scrollDirection: Axis.horizontal,
               primary: false,
               addAutomaticKeepAlives: false,

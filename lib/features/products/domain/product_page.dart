@@ -17,7 +17,7 @@ class ProductPage {
   // the end. If the API provides total, use it to avoid one extra request when
   // the catalogue ends exactly on a 100-item boundary.
   bool get hasMore =>
-      total != null ? page * limit < total! : products.length == limit;
+      total != null ? page * limit < total! : products.length >= limit;
 
   factory ProductPage.fromJson(Map<String, dynamic> json) {
     final rawProducts = json['data'] as List<dynamic>? ?? const [];

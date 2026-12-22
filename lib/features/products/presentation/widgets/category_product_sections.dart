@@ -9,6 +9,7 @@ const _homePreviewProductCount = 7;
 const _railHeight = 292.0;
 const _cardWidth = 180.0;
 const _cardGap = 12.0;
+const _cardHeight = 284.0;
 
 /// Displays products grouped as Category > Subcategory, with one horizontal
 /// card deck per subcategory.
@@ -35,18 +36,18 @@ class CategoryProductSections extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final groups = groupProducts(products);
+  final groups = groupProducts(products);
     final leading = topProducts.isNotEmpty ? 1 : 0;
 
     return EndOfListListener(
       itemCount: products.length,
       onEndReached: onEndReached,
       child: ListView.builder(
-        key: storageKey == null ? null : PageStorageKey<String>(storageKey!),
+          key: storageKey == null ? null : PageStorageKey<String>(storageKey!),
         physics: const AlwaysScrollableScrollPhysics(),
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         addAutomaticKeepAlives: false,
-        scrollCacheExtent: const ScrollCacheExtent.pixels(400),
+        scrollCacheExtent: const ScrollCacheExtent.pixels(800),
         itemCount: groups.length + leading,
         itemBuilder: (context, index) {
           if (leading == 1 && index == 0) {
@@ -159,6 +160,9 @@ class _ProductRail extends StatelessWidget {
         SizedBox(
           height: _railHeight,
           child: ListView.builder(
+            key: PageStorageKey<String>(
+              'rail-${title ?? (products.isNotEmpty ? products.first.id.toString() : 'empty')}',
+            ), 
             scrollDirection: Axis.horizontal,
             primary: false,
             addAutomaticKeepAlives: false,
@@ -185,6 +189,7 @@ class _ProductRail extends StatelessWidget {
                   alignment: Alignment.topCenter,
                   child: SizedBox(
                     width: _cardWidth,
+                    height: _cardHeight,
                     child: ProductCard(
                       key: ValueKey(product.id),
                       product: product,
@@ -211,75 +216,47 @@ class _ViewMoreTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(16);
-
-    return SizedBox(
-      width: _cardWidth,
-      height: 260,
-      child: Material(
-        color: Colors.transparent,
-        child: Ink(
-          decoration: BoxDecoration(
-            borderRadius: radius,
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [Color(0xFF2A2540), Color(0xFF1E1E1E)],
-            ),
-            border: Border.all(color: _accent.withValues(alpha: 0.28)),
+    return Align(
+      alignment: Alignment.topCenter,
+      child: SizedBox(
+        width: _cardWidth,
+        height: _cardHeight,
+        child: Card(
+          color: const Color(0xFF1E1E1E),
+          elevation: 2,
+          margin: EdgeInsets.zero,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
           ),
           child: InkWell(
             onTap: onTap,
-            borderRadius: radius,
-            splashColor: _accent.withValues(alpha: 0.18),
-            highlightColor: _accent.withValues(alpha: 0.08),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Container(
-                  width: 56,
-                  height: 56,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: _accent,
-                    boxShadow: [
-                      BoxShadow(
-                        color: _accent.withValues(alpha: 0.35),
-                        blurRadius: 18,
-                        offset: const Offset(0, 6),
-                      ),
-                    ],
+            borderRadius: BorderRadius.circular(16),
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(Icons.arrow_forward_rounded,
+                      color: _accent, size: 32),
+                  const SizedBox(height: 12),
+                  const Text(
+                    'View more',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
-                  child: const Icon(
-                    Icons.arrow_forward_rounded,
-                    color: Color(0xFF1A1530),
-                    size: 28,
-                  ),
-                ),
-                const SizedBox(height: 18),
-                const Text(
-                  'View more',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  child: Text(
+                  const SizedBox(height: 4),
+                  Text(
                     label,
                     textAlign: TextAlign.center,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white60,
-                      fontSize: 12,
-                    ),
+                    style: const TextStyle(color: Colors.white60, fontSize: 12),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
