@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
+import '../domain/store.dart';
+import 'dart:async';
 
 const defaultJaipurLocation = LatLng(26.9124, 75.7873);
 
@@ -92,8 +94,15 @@ class LocationController extends AsyncNotifier<LocationState> {
       return const LocationServiceDisabled();
     } on PermissionDeniedException {
       return const LocationPermissionDenied();
+    } on TimeoutException {
+      return const LocationError(
+        'Could not get your location. Move near a window and retry.',
+      );
     } on Exception catch (error) {
       return LocationError(error.toString());
     }
   }
 }
+
+
+

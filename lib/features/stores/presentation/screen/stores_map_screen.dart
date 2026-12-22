@@ -15,47 +15,13 @@ class StoresMapScreen extends ConsumerStatefulWidget {
 
 class _StoresMapScreenState extends ConsumerState<StoresMapScreen> {
   // Demo locations can later be replaced by store data from the API.
-  static const _stores = [
-    Store(
-      id: 'mg-road',
-      name: 'Kart MG Road',
-      address: '24 MG Road, Bengaluru',
-      phone: '+91 80 4012 2200',
-      location: LatLng(12.9758, 77.6055),
-      hours: 'Open today · 9:00 AM – 10:00 PM',
-    ),
-    Store(
-      id: 'indiranagar',
-      name: 'Kart Indiranagar',
-      address: '100 Feet Road, Indiranagar',
-      phone: '+91 80 4123 7811',
-      location: LatLng(12.9784, 77.6408),
-      hours: 'Open today · 9:00 AM – 9:30 PM',
-    ),
-    Store(
-      id: 'koramangala',
-      name: 'Kart Koramangala',
-      address: '5th Block, Koramangala',
-      phone: '+91 80 4987 1133',
-      location: LatLng(12.9352, 77.6245),
-      hours: 'Open today · 10:00 AM – 9:00 PM',
-    ),
-    Store(
-      id: 'malleshwaram',
-      name: 'Kart Malleshwaram',
-      address: 'Sampige Road, Malleshwaram',
-      phone: '+91 80 4234 9090',
-      location: LatLng(13.0035, 77.5702),
-      hours: 'Open today · 9:30 AM – 9:00 PM',
-    ),
-  ];
 
   final _mapController = MapController();
   Store? _selectedStore;
 
   List<_StoreDistance> _rankedStores(LatLng origin) {
     final distance = const Distance();
-    return _stores
+    return sampleStores
         .map((store) => _StoreDistance(
               store,
               distance.as(LengthUnit.Kilometer, origin, store.location),
@@ -70,6 +36,11 @@ class _StoresMapScreenState extends ConsumerState<StoresMapScreen> {
   }
 
   @override
+  void dispose() {
+    _mapController.dispose();
+    super.dispose();
+  }
+
   Widget build(BuildContext context) {
     ref.listen<AsyncValue<LocationState>>(
       locationControllerProvider,
@@ -89,6 +60,11 @@ class _StoresMapScreenState extends ConsumerState<StoresMapScreen> {
     };
     final origin = locationState?.mapCenter ?? defaultJaipurLocation;
     final ranked = _rankedStores(origin);
+    final userLocation =
+        locationState is LocationGranted ? locationState.location : null;
+    final nearest = userLocation == null
+        ? <Store>{}
+        : ranked.take(3).map((item) => item.store).toSet();
     final isLoadingLocation =
         locationValue.isLoading || locationState is LocationLoading;
     final locationMessage = switch (locationState) {
@@ -134,20 +110,22 @@ class _StoresMapScreenState extends ConsumerState<StoresMapScreen> {
                 urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                 userAgentPackageName: 'com.kart.shopping',
               ),
-              PolylineLayer(
-                polylines: [
-                  for (final item in ranked.take(3))
+              if (userLocation != null)
+                PolylineLayer(
+                  polylines: [
                     Polyline(
-                      points: [origin, item.store.location],
-                      strokeWidth: item == ranked.first ? 4 : 2,
-                      color: item == ranked.first
-                          ? const Color(0xFF8065E8)
-                          : Colors.white38,
+                      points: [
+                        userLocation,
+                        (_selectedStore ?? ranked.first.store).location
+                      ],
+                      strokeWidth: 4,
+                      color: const Color(0xFF8065E8),
                     ),
-                ],
-              ),
+                  ],
+                ),
               MarkerLayer(
                 markers: [
+                  if (userLocation != null)
                   Marker(
                     point: origin,
                     width: 46,
@@ -163,13 +141,13 @@ class _StoresMapScreenState extends ConsumerState<StoresMapScreen> {
                       child: GestureDetector(
                         onTap: () => _selectStore(item.store),
                         child: Icon(
-                          item == ranked.first
+                          nearest.contains(item.store)
                               ? Icons.location_on
                               : Icons.location_on_outlined,
-                          color: item == ranked.first
+                          color: nearest.contains(item.store)
                               ? const Color(0xFF9B83FF)
                               : Colors.white,
-                          size: item == ranked.first ? 50 : 42,
+                          size: nearest.contains(item.store) ? 50 : 42,
                         ),
                       ),
                     ),
@@ -180,6 +158,7 @@ class _StoresMapScreenState extends ConsumerState<StoresMapScreen> {
               ),
             ],
           ),
+          if (userLocation != null)
           Positioned(
             top: 16,
             left: 16,
