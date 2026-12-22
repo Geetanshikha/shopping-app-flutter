@@ -5,7 +5,7 @@ import '../data/products_repository.dart';
 import '../domain/product.dart';
 import '../domain/product_page.dart';
 
-final productsRepositoryProvider = Provider<ProductsRepository>((ref) {
+final productsRepositoryProvider = Provider<ProductsDataSource>((ref) {
   return ProductsRepository();
 });
 

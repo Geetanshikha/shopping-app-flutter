@@ -3,11 +3,31 @@ import '../../../core/network/dio_client.dart';
 import '../domain/product.dart';
 import '../domain/product_page.dart';
 
-class ProductsRepository {
+abstract interface class ProductsDataSource {
+  Future<Product> fetchProduct(int productId);
+
+  Future<ProductPage> fetchProducts({
+    String? search,
+    String? category,
+    int page,
+    int limit,
+  });
+
+  Future<ProductPage> fetchSectionProducts({
+    String? search,
+    required String category,
+    required String subcategory,
+    int page,
+    int limit,
+  });
+}
+
+class  ProductsRepository implements ProductsDataSource {
   ProductsRepository({DioClient? client}) : _client = client ?? DioClient();
 
   final DioClient _client;
-
+  
+@override
   Future<Product> fetchProduct(int productId) async {
     final response = await _client.dio.get<Map<String, dynamic>>(
       '${ApiConfig.productsEndpoint}/$productId',
@@ -20,6 +40,7 @@ class ProductsRepository {
     return Product.fromJson(response.data!);
   }
 
+@override
   Future<ProductPage> fetchProducts({
     String? search,
     String? category,
@@ -34,6 +55,7 @@ class ProductsRepository {
     });
   }
 
+@override
   Future<ProductPage> fetchSectionProducts({
     String? search,
     required String category,
