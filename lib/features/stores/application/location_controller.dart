@@ -17,7 +17,6 @@ final class LocationLoading extends LocationState {
 
 final class LocationGranted extends LocationState {
   const LocationGranted(this.location) : super(mapCenter: location);
-
   final LatLng location;
 }
 
