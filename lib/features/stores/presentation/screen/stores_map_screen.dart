@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:latlong2/latlong.dart';
-import '../../data/stores_repository.dart';
 import '../../application/location_controller.dart';
 import '../../domain/store.dart';
+import '../../application/store_ranking.dart';
+import '../../application/stores_providers.dart';
 
 class StoresMapScreen extends ConsumerStatefulWidget {
   const StoresMapScreen({super.key});
@@ -19,18 +19,6 @@ class _StoresMapScreenState extends ConsumerState<StoresMapScreen> {
   final _mapController = MapController();
   Store? _selectedStore;
 
-  List<_StoreDistance> _rankedStores(LatLng origin, List<Store> stores) {
-    const distance = Distance();
-    return stores
-        .map(
-          (s) => _StoreDistance(
-            s,
-            distance.as(LengthUnit.Meter, origin, s.location) / 1000,
-          ),
-        )
-        .toList()
-      ..sort((a, b) => a.kilometers.compareTo(b.kilometers));
-  }
 
   void _selectStore(Store store) {
     setState(() => _selectedStore = store);
@@ -63,7 +51,7 @@ class _StoresMapScreenState extends ConsumerState<StoresMapScreen> {
     };
     final origin = locationState?.mapCenter ?? defaultJaipurLocation;
     final stores = ref.watch(realStoresProvider).value ?? sampleStores;
-    final ranked = _rankedStores(origin, stores);
+    final ranked = rankStores(origin, stores);
     final userLocation =
         locationState is LocationGranted ? locationState.location : null;
     final nearest = userLocation == null
@@ -239,11 +227,6 @@ class _StoresMapScreenState extends ConsumerState<StoresMapScreen> {
   }
 }
 
-class _StoreDistance {
-  const _StoreDistance(this.store, this.kilometers);
-  final Store store;
-  final double kilometers;
-}
 
 class _StoreDetailsCard extends StatelessWidget {
   const _StoreDetailsCard({required this.store, required this.onClose});
