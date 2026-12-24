@@ -15,9 +15,8 @@ final realStoresProvider = FutureProvider<List<Store>>((ref) async {
   if (state is! LocationGranted) return sampleStores;
 
   try {
-    final stores = await ref
-        .read(storesRepositoryProvider)
-        .fetchNearby(state.location);
+    final stores =
+        await ref.read(storesRepositoryProvider).fetchNearby(state.location);
     debugPrint('Overpass returned ${stores.length} stores');
     return stores.isEmpty ? sampleStores : stores;
   } catch (error) {

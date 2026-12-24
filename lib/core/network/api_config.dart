@@ -1,5 +1,5 @@
 class ApiConfig {
-  static const String baseUrl = 'http://10.20.1.67:3000';
+  static const String baseUrl = 'http://10.20.2.25:3000';
 
   static const String productsEndpoint = '/api/products';
   static const String signupEndpoint = '/api/auth/signup';

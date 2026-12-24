@@ -19,7 +19,6 @@ class _StoresMapScreenState extends ConsumerState<StoresMapScreen> {
   final _mapController = MapController();
   Store? _selectedStore;
 
-
   void _selectStore(Store store) {
     setState(() => _selectedStore = store);
     _mapController.move(store.location, 15);
@@ -226,7 +225,6 @@ class _StoresMapScreenState extends ConsumerState<StoresMapScreen> {
     );
   }
 }
-
 
 class _StoreDetailsCard extends StatelessWidget {
   const _StoreDetailsCard({required this.store, required this.onClose});

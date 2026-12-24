@@ -22,12 +22,12 @@ abstract interface class ProductsDataSource {
   });
 }
 
-class  ProductsRepository implements ProductsDataSource {
+class ProductsRepository implements ProductsDataSource {
   ProductsRepository({DioClient? client}) : _client = client ?? DioClient();
 
   final DioClient _client;
-  
-@override
+
+  @override
   Future<Product> fetchProduct(int productId) async {
     final response = await _client.dio.get<Map<String, dynamic>>(
       '${ApiConfig.productsEndpoint}/$productId',
@@ -40,7 +40,7 @@ class  ProductsRepository implements ProductsDataSource {
     return Product.fromJson(response.data!);
   }
 
-@override
+  @override
   Future<ProductPage> fetchProducts({
     String? search,
     String? category,
@@ -55,7 +55,7 @@ class  ProductsRepository implements ProductsDataSource {
     });
   }
 
-@override
+  @override
   Future<ProductPage> fetchSectionProducts({
     String? search,
     required String category,
