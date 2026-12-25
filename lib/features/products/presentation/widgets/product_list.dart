@@ -347,18 +347,18 @@ class _ListViewMoreTile extends StatelessWidget {
         child: Ink(
           decoration: BoxDecoration(
             borderRadius: radius,
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [Color(0xFF2A2540), Color(0xFF1E1E1E)],
-            ),
+            // gradient: const LinearGradient(
+            //   begin: Alignment.topLeft,
+            //   end: Alignment.bottomRight,
+            //   colors: [Color(0xFF2A2540), Color(0xFF1E1E1E)],
+            // ),
             border: Border.all(color: _accent.withValues(alpha: 0.28)),
           ),
           child: InkWell(
             onTap: onTap,
             borderRadius: radius,
-            splashColor: _accent.withValues(alpha: 0.18),
-            highlightColor: _accent.withValues(alpha: 0.08),
+            // splashColor: _accent.withValues(alpha: 0.18),
+            // highlightColor: _accent.withValues(alpha: 0.08),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12),
               child: Row(
@@ -367,15 +367,6 @@ class _ListViewMoreTile extends StatelessWidget {
                     Icons.arrow_forward_rounded,
                     color: _accent,
                     size: 32,
-                  ),
-                  const SizedBox(height: 12),
-                  const Text(
-                    'View more',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
