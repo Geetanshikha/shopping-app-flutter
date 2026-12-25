@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../application/auth_providers.dart';
+import '../widgets/auth_style.dart';
 import '../../../../shared/widgets/app_notification.dart';
 import '../../../../core/router/routes.dart';
 import '../../../../core/router/auth_redirect.dart';
@@ -78,139 +79,185 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          onPressed: () => context.go(_loginLocation(context)),
-          icon: const Icon(Icons.arrow_back),
+  String _loginLocation() {
+    final from = safeReturnLocation(
+      GoRouterState.of(context).uri.queryParameters['from'],
+    );
+    return from == null
+        ? AppRoutes.login
+        : '${AppRoutes.login}?from=${Uri.encodeComponent(from)}';
+  }
+
+  Widget _passwordField({
+    required TextEditingController controller,
+    required String label,
+    required bool obscure,
+    required VoidCallback onToggle,
+    required FormFieldValidator<String> validator,
+    TextInputAction action = TextInputAction.next,
+    ValueChanged<String>? onSubmitted,
+  }) {
+    return TextFormField(
+      controller: controller,
+      obscureText: obscure,
+      textInputAction: action,
+      autofillHints: const [AutofillHints.newPassword],
+      cursorColor: AuthStyle.accent,
+      style: AuthStyle.text,
+      decoration: AuthStyle.field(
+        label,
+        Icons.lock_outline,
+        suffix: IconButton(
+          tooltip: obscure ? 'Show password' : 'Hide password',
+          onPressed: onToggle,
+          color: Colors.white70,
+          icon: Icon(
+            obscure
+                ? Icons.visibility_outlined
+                : Icons.visibility_off_outlined,
+          ),
         ),
       ),
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 440),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const Text(
-                      'Create your account',
-                      style: TextStyle(
-                        fontSize: 30,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    const Text(
-                      'Join Kart and discover products made for you.',
-                      style: TextStyle(color: Colors.grey),
-                    ),
-                    const SizedBox(height: 32),
-                    TextFormField(
-                      controller: _nameController,
-                      textInputAction: TextInputAction.next,
-                      decoration: const InputDecoration(
-                        labelText: 'Full name',
-                        prefixIcon: Icon(Icons.person_outline),
-                      ),
-                      validator: (value) => _required(value, 'Full name'),
-                    ),
-                    const SizedBox(height: 16),
-                    TextFormField(
-                      controller: _emailController,
-                      keyboardType: TextInputType.emailAddress,
-                      textInputAction: TextInputAction.next,
-                      decoration: const InputDecoration(
-                        labelText: 'Email address',
-                        prefixIcon: Icon(Icons.email_outlined),
-                      ),
-                      validator: _validateEmail,
-                    ),
-                    const SizedBox(height: 16),
-                    TextFormField(
-                      controller: _passwordController,
-                      obscureText: _obscurePassword,
-                      textInputAction: TextInputAction.next,
-                      decoration: InputDecoration(
-                        labelText: 'Password',
-                        prefixIcon: const Icon(Icons.lock_outline),
-                        suffixIcon: IconButton(
-                          onPressed: () => setState(
+      validator: validator,
+      onFieldSubmitted: onSubmitted,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final authState = ref.watch(authProvider);
+
+    return AuthBackground(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          foregroundColor: Colors.white,
+          leading: IconButton(
+            onPressed: () => context.go(_loginLocation()),
+            icon: const Icon(Icons.arrow_back),
+          ),
+        ),
+        body: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 440),
+                child: Form(
+                  key: _formKey,
+                  child: AutofillGroup(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const Text(
+                          'Create your account',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 30,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        const Text(
+                          'Join Kart and discover products made for you.',
+                          style: AuthStyle.mutedText,
+                        ),
+                        const SizedBox(height: 32),
+                        TextFormField(
+                          controller: _nameController,
+                          textInputAction: TextInputAction.next,
+                          textCapitalization: TextCapitalization.words,
+                          autofillHints: const [AutofillHints.name],
+                          cursorColor: AuthStyle.accent,
+                          style: AuthStyle.text,
+                          decoration: AuthStyle.field(
+                            'Full name',
+                            Icons.person_outline,
+                          ),
+                          validator: (value) => _required(value, 'Full name'),
+                        ),
+                        const SizedBox(height: 16),
+                        TextFormField(
+                          controller: _emailController,
+                          keyboardType: TextInputType.emailAddress,
+                          textInputAction: TextInputAction.next,
+                          autofillHints: const [AutofillHints.email],
+                          autocorrect: false,
+                          enableSuggestions: false,
+                          cursorColor: AuthStyle.accent,
+                          style: AuthStyle.text,
+                          decoration: AuthStyle.field(
+                            'Email address',
+                            Icons.email_outlined,
+                          ),
+                          validator: _validateEmail,
+                        ),
+                        const SizedBox(height: 16),
+                        _passwordField(
+                          controller: _passwordController,
+                          label: 'Password',
+                          obscure: _obscurePassword,
+                          onToggle: () => setState(
                             () => _obscurePassword = !_obscurePassword,
                           ),
-                          icon: Icon(
-                            _obscurePassword
-                                ? Icons.visibility_outlined
-                                : Icons.visibility_off_outlined,
-                          ),
+                          validator: _validatePassword,
                         ),
-                      ),
-                      validator: _validatePassword,
-                    ),
-                    const SizedBox(height: 16),
-                    TextFormField(
-                      controller: _confirmPasswordController,
-                      obscureText: _obscureConfirmation,
-                      textInputAction: TextInputAction.done,
-                      decoration: InputDecoration(
-                        labelText: 'Confirm password',
-                        prefixIcon: const Icon(Icons.lock_outline),
-                        suffixIcon: IconButton(
-                          onPressed: () => setState(
+                        const SizedBox(height: 16),
+                        _passwordField(
+                          controller: _confirmPasswordController,
+                          label: 'Confirm password',
+                          obscure: _obscureConfirmation,
+                          onToggle: () => setState(
                             () => _obscureConfirmation = !_obscureConfirmation,
                           ),
-                          icon: Icon(
-                            _obscureConfirmation
-                                ? Icons.visibility_outlined
-                                : Icons.visibility_off_outlined,
+                          validator: _validateConfirmation,
+                          action: TextInputAction.done,
+                          onSubmitted: (_) => _createAccount(),
+                        ),
+                        if (authState.errorMessage != null) ...[
+                          const SizedBox(height: 8),
+                          Text(
+                            authState.errorMessage!,
+                            style: const TextStyle(color: Colors.redAccent),
+                          ),
+                        ],
+                        const SizedBox(height: 28),
+                        SizedBox(
+                          height: 52,
+                          child: ElevatedButton(
+                            style: AuthStyle.primaryButton,
+                            onPressed:
+                                authState.isLoading ? null : _createAccount,
+                            child: authState.isLoading
+                                ? const SizedBox(
+                                    height: 22,
+                                    width: 22,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : const Text('Create account'),
                           ),
                         ),
-                      ),
-                      validator: _validateConfirmation,
-                      onFieldSubmitted: (_) => _createAccount(),
-                    ),
-                    if (ref.watch(authProvider).errorMessage != null) ...[
-                      const SizedBox(height: 8),
-                      Text(
-                        ref.watch(authProvider).errorMessage!,
-                        style: const TextStyle(color: Colors.redAccent),
-                      ),
-                    ],
-                    const SizedBox(height: 28),
-                    SizedBox(
-                      height: 52,
-                      child: ElevatedButton(
-                        onPressed: ref.watch(authProvider).isLoading
-                            ? null
-                            : _createAccount,
-                        child: ref.watch(authProvider).isLoading
-                            ? const SizedBox(
-                                height: 22,
-                                width: 22,
-                                child:
-                                    CircularProgressIndicator(strokeWidth: 2),
-                              )
-                            : const Text('Create account'),
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    Wrap(
-                      alignment: WrapAlignment.center,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        const Text('Already have an account?'),
-                        TextButton(
-                          onPressed: () => context.go(_loginLocation(context)),
-                          child: const Text('Sign in'),
+                        const SizedBox(height: 20),
+                        Wrap(
+                          alignment: WrapAlignment.center,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            const Text(
+                              'Already have an account?',
+                              style: AuthStyle.mutedText,
+                            ),
+                            TextButton(
+                              onPressed: () => context.go(_loginLocation()),
+                              child: const Text('Sign in'),
+                            ),
+                          ],
                         ),
                       ],
                     ),
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -219,13 +266,4 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
       ),
     );
   }
-}
-
-String _loginLocation(BuildContext context) {
-  final from = safeReturnLocation(
-    GoRouterState.of(context).uri.queryParameters['from'],
-  );
-  return from == null
-      ? AppRoutes.login
-      : '${AppRoutes.login}?from=${Uri.encodeComponent(from)}';
 }

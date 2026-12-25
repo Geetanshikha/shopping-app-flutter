@@ -53,7 +53,7 @@ class AppNotification {
     );
 
     overlay.insert(entry);
-    Timer(const Duration(seconds: 3), () {
+    Timer(const Duration(seconds: 1), () {
       if (entry.mounted) entry.remove();
     });
   }

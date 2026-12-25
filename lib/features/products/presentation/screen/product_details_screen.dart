@@ -8,6 +8,7 @@ import '../../domain/product.dart';
 import '../../../../shared/widgets/shimmer_asset_image.dart';
 import '../../../../shared/widgets/app_notification.dart';
 import 'package:go_router/go_router.dart';
+import '../../../auth/application/auth_providers.dart';
 
 class ProductDetailsScreen extends ConsumerStatefulWidget {
   final int productId;
@@ -61,11 +62,37 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
     );
   }
 
+  void _showLoginDialog(BuildContext context) {
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Login required'),
+        content: const Text('Please log in to add items to your cart or favourites.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () {
+              Navigator.of(dialogContext).pop();
+              context.push('/login'); // check your route path
+            },
+            child: const Text('Log in'),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildProductView(BuildContext context, Product product) {
     final isFavourite = ref.watch(
       favouritesProvider.select(
         (state) => state.favouriteIds.contains(product.id),
       ),
+    );
+    final isAuthenticated = ref.watch(
+      authProvider.select((state) => state.isAuthenticated),
     );
 
     return Scaffold(
@@ -82,7 +109,9 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
         title: const Text('Product Details'),
         actions: [
           IconButton(
-            onPressed: () async {
+            onPressed: !isAuthenticated
+                ? null
+                : () async {
               final updated = await ref
                   .read(favouritesProvider.notifier)
                   .toggleFavorite(product.id);
@@ -97,11 +126,13 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
                 isError: !updated,
               );
             },
+            color: Colors.white,
+            disabledColor: Colors.grey,
             tooltip:
                 isFavourite ? 'Remove from favourites' : 'Add to favourites',
             icon: Icon(
               isFavourite ? Icons.favorite : Icons.favorite_border,
-              color: isFavourite ? Colors.redAccent : Colors.white,
+              color: isAuthenticated && isFavourite ? Colors.redAccent : null,
             ),
           ),
         ],
@@ -226,17 +257,12 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
                     ),
                     const Spacer(),
                     IconButton(
-                      onPressed: () {
-                        if (quantity > 1) {
-                          setState(() {
-                            quantity--;
-                          });
-                        }
-                      },
-                      icon: const Icon(
-                        Icons.remove_circle_outline,
-                        color: Colors.white,
-                      ),
+                      onPressed: isAuthenticated && quantity > 1
+                          ? () => setState(() => quantity--)
+                          : null,
+                      color: Colors.white,
+                      disabledColor: Colors.grey,
+                      icon: const Icon(Icons.remove_circle_outline),
                     ),
                     Text(
                       '$quantity',
@@ -246,15 +272,12 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
                       ),
                     ),
                     IconButton(
-                      onPressed: () {
-                        setState(() {
-                          quantity++;
-                        });
-                      },
-                      icon: const Icon(
-                        Icons.add_circle_outline,
-                        color: Colors.white,
-                      ),
+                      onPressed: isAuthenticated
+                          ? () => setState(() => quantity++)
+                          : null,
+                      color: Colors.white,
+                      disabledColor: Colors.grey,
+                      icon: const Icon(Icons.add_circle_outline),
                     ),
                   ],
                 ),
@@ -269,23 +292,27 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF8065E8),
                       foregroundColor: Colors.white,
+                      disabledBackgroundColor: const Color(0xFF2C2C2C),
+                      disabledForegroundColor: Colors.grey,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
                       ),
                     ),
-                    onPressed: () async {
-                      final added = await ref
-                          .read(cartProvider.notifier)
-                          .addToCart(product, quantity);
-                      if (!context.mounted) return;
-                      AppNotification.show(
-                        context,
-                        message: added
-                            ? 'Added successfully'
-                            : 'Could not add product to cart',
-                        isError: !added,
-                      );
-                    },
+                    onPressed: isAuthenticated
+                        ? () async {
+                            final added = await ref
+                                .read(cartProvider.notifier)
+                                .addToCart(product, quantity);
+                            if (!context.mounted) return;
+                            AppNotification.show(
+                              context,
+                              message: added
+                                  ? 'Added successfully'
+                                  : 'Could not add product to cart',
+                              isError: !added,
+                            );
+                          }
+                        : null,
                     child: const Text(
                       'Add to Cart',
                       style: TextStyle(
@@ -295,6 +322,17 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
                     ),
                   ),
                 ),
+
+                if (!isAuthenticated) ...[
+                  const SizedBox(height: 8),
+                  Center(
+                    child: TextButton.icon(
+                      onPressed: () => _showLoginDialog(context),
+                      icon: const Icon(Icons.info_outline, size: 18),
+                      label: const Text('Please log in to shop and save favourites'),
+                    ),
+                  ),
+                ],
               ],
             ),
           ),

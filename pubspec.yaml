@@ -46,6 +46,7 @@ flutter:
   uses-material-design: true
 
   assets:
+    - assets/images/home_background/image.png
     - assets/images/products/
     - assets/images/products/toys&kids/
     - assets/images/products/books&education/books/
