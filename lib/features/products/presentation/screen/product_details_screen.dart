@@ -9,6 +9,7 @@ import '../../../../shared/widgets/shimmer_asset_image.dart';
 import '../../../../shared/widgets/app_notification.dart';
 import 'package:go_router/go_router.dart';
 import '../../../auth/application/auth_providers.dart';
+import '../../../../shared/widgets/top_image_background.dart';
 
 class ProductDetailsScreen extends ConsumerStatefulWidget {
   final int productId;
@@ -95,245 +96,248 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
       authProvider.select((state) => state.isAuthenticated),
     );
 
-    return Scaffold(
-      backgroundColor: const Color(0xFF121212),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFF121212),
-        foregroundColor: Colors.white,
-        leading: IconButton(
-          onPressed: () {
-            context.pop();
-          },
-          icon: const Icon(Icons.arrow_back),
-        ),
-        title: const Text('Product Details'),
-        actions: [
-          IconButton(
-            onPressed: !isAuthenticated
-                ? null
-                : () async {
-              final updated = await ref
-                  .read(favouritesProvider.notifier)
-                  .toggleFavorite(product.id);
-              if (!context.mounted) return;
-              AppNotification.show(
-                context,
-                message: updated
-                    ? isFavourite
-                        ? 'Removed from favourites'
-                        : 'Added to favourites'
-                    : 'Could not update favourites',
-                isError: !updated,
-              );
+    return TopImageBackground(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          scrolledUnderElevation: 0,
+          foregroundColor: Colors.white,
+          leading: IconButton(
+            onPressed: () {
+              context.pop();
             },
-            color: Colors.white,
-            disabledColor: Colors.grey,
-            tooltip:
-                isFavourite ? 'Remove from favourites' : 'Add to favourites',
-            icon: Icon(
-              isFavourite ? Icons.favorite : Icons.favorite_border,
-              color: isAuthenticated && isFavourite ? Colors.redAccent : null,
-            ),
+            icon: const Icon(Icons.arrow_back),
           ),
-        ],
-      ),
-      body: ScrollConfiguration(
-        behavior: const MaterialScrollBehavior().copyWith(overscroll: false),
-        child: SafeArea(
-          child: SingleChildScrollView(
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            padding: EdgeInsets.fromLTRB(
-              16,
-              16,
-              16,
-              32 + MediaQuery.viewInsetsOf(context).bottom,
+          title: const Text('Product Details'),
+          actions: [
+            IconButton(
+              onPressed: !isAuthenticated
+                  ? null
+                  : () async {
+                final updated = await ref
+                    .read(favouritesProvider.notifier)
+                    .toggleFavorite(product.id);
+                if (!context.mounted) return;
+                AppNotification.show(
+                  context,
+                  message: updated
+                      ? isFavourite
+                          ? 'Removed from favourites'
+                          : 'Added to favourites'
+                      : 'Could not update favourites',
+                  isError: !updated,
+                );
+              },
+              color: Colors.white,
+              disabledColor: Colors.grey,
+              tooltip:
+                  isFavourite ? 'Remove from favourites' : 'Add to favourites',
+              icon: Icon(
+                isFavourite ? Icons.favorite : Icons.favorite_border,
+                color: isAuthenticated && isFavourite ? Colors.redAccent : null,
+              ),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Product Image
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(16),
-                  child: ShimmerAssetImage(
-                    assetPath: product.image,
-                    height: 280,
-                    width: double.infinity,
-                    fit: BoxFit.contain,
-                  ),
-                ),
-
-                const SizedBox(height: 24),
-
-                // Product Category
-                Text(
-                  product.category,
-                  style: const TextStyle(
-                    color: Colors.grey,
-                    fontSize: 14,
-                  ),
-                ),
-
-                const SizedBox(height: 8),
-
-                // Product Name
-                Text(
-                  product.name,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-
-                const SizedBox(height: 12),
-
-                // Product Rating
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.star,
-                      color: Colors.amber,
-                      size: 20,
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      product.rating.toString(),
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 16,
-                      ),
-                    ),
-                  ],
-                ),
-
-                const SizedBox(height: 16),
-
-                // Product Price
-                Text(
-                  '₹${product.price.toStringAsFixed(0)}',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 26,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-
-                const SizedBox(height: 24),
-
-                // Description Heading
-                const Text(
-                  'Description',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-
-                const SizedBox(height: 10),
-
-                // Product Description
-                Text(
-                  product.description,
-                  style: const TextStyle(
-                    color: Colors.grey,
-                    fontSize: 15,
-                    height: 1.6,
-                  ),
-                ),
-
-                const SizedBox(height: 24),
-
-                // Quantity Selector
-                Row(
-                  children: [
-                    const Text(
-                      'Quantity',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const Spacer(),
-                    IconButton(
-                      onPressed: isAuthenticated && quantity > 1
-                          ? () => setState(() => quantity--)
-                          : null,
-                      color: Colors.white,
-                      disabledColor: Colors.grey,
-                      icon: const Icon(Icons.remove_circle_outline),
-                    ),
-                    Text(
-                      '$quantity',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 18,
-                      ),
-                    ),
-                    IconButton(
-                      onPressed: isAuthenticated
-                          ? () => setState(() => quantity++)
-                          : null,
-                      color: Colors.white,
-                      disabledColor: Colors.grey,
-                      icon: const Icon(Icons.add_circle_outline),
-                    ),
-                  ],
-                ),
-
-                const SizedBox(height: 24),
-
-                // Add To Cart Button
-                SizedBox(
-                  width: double.infinity,
-                  height: 55,
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF8065E8),
-                      foregroundColor: Colors.white,
-                      disabledBackgroundColor: const Color(0xFF2C2C2C),
-                      disabledForegroundColor: Colors.grey,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                    ),
-                    onPressed: isAuthenticated
-                        ? () async {
-                            final added = await ref
-                                .read(cartProvider.notifier)
-                                .addToCart(product, quantity);
-                            if (!context.mounted) return;
-                            AppNotification.show(
-                              context,
-                              message: added
-                                  ? 'Added successfully'
-                                  : 'Could not add product to cart',
-                              isError: !added,
-                            );
-                          }
-                        : null,
-                    child: const Text(
-                      'Add to Cart',
-                      style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.bold,
-                      ),
+          ],
+        ),
+        body: ScrollConfiguration(
+          behavior: const MaterialScrollBehavior().copyWith(overscroll: false),
+          child: SafeArea(
+            child: SingleChildScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              padding: EdgeInsets.fromLTRB(
+                16,
+                16,
+                16,
+                32 + MediaQuery.viewInsetsOf(context).bottom,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Product Image
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(16),
+                    child: ShimmerAssetImage(
+                      assetPath: product.image,
+                      height: 280,
+                      width: double.infinity,
+                      fit: BoxFit.contain,
                     ),
                   ),
-                ),
 
-                if (!isAuthenticated) ...[
+                  const SizedBox(height: 24),
+
+                  // Product Category
+                  Text(
+                    product.category,
+                    style: const TextStyle(
+                      color: Colors.grey,
+                      fontSize: 14,
+                    ),
+                  ),
+
                   const SizedBox(height: 8),
-                  Center(
-                    child: TextButton.icon(
-                      onPressed: () => _showLoginDialog(context),
-                      icon: const Icon(Icons.info_outline, size: 18),
-                      label: const Text('Please log in to shop and save favourites'),
+
+                  // Product Name
+                  Text(
+                    product.name,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
+
+                  const SizedBox(height: 12),
+
+                  // Product Rating
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.star,
+                        color: Colors.amber,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        product.rating.toString(),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 16,
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  const SizedBox(height: 16),
+
+                  // Product Price
+                  Text(
+                    '₹${product.price.toStringAsFixed(0)}',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 26,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+
+                  const SizedBox(height: 24),
+
+                  // Description Heading
+                  const Text(
+                    'Description',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+
+                  const SizedBox(height: 10),
+
+                  // Product Description
+                  Text(
+                    product.description,
+                    style: const TextStyle(
+                      color: Colors.grey,
+                      fontSize: 15,
+                      height: 1.6,
+                    ),
+                  ),
+
+                  const SizedBox(height: 24),
+
+                  // Quantity Selector
+                  Row(
+                    children: [
+                      const Text(
+                        'Quantity',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const Spacer(),
+                      IconButton(
+                        onPressed: isAuthenticated && quantity > 1
+                            ? () => setState(() => quantity--)
+                            : null,
+                        color: Colors.white,
+                        disabledColor: Colors.grey,
+                        icon: const Icon(Icons.remove_circle_outline),
+                      ),
+                      Text(
+                        '$quantity',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 18,
+                        ),
+                      ),
+                      IconButton(
+                        onPressed: isAuthenticated
+                            ? () => setState(() => quantity++)
+                            : null,
+                        color: Colors.white,
+                        disabledColor: Colors.grey,
+                        icon: const Icon(Icons.add_circle_outline),
+                      ),
+                    ],
+                  ),
+
+                  const SizedBox(height: 24),
+
+                  // Add To Cart Button
+                  SizedBox(
+                    width: double.infinity,
+                    height: 55,
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF8065E8),
+                        foregroundColor: Colors.white,
+                        disabledBackgroundColor: const Color(0xFF2C2C2C),
+                        disabledForegroundColor: Colors.grey,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                      onPressed: isAuthenticated
+                          ? () async {
+                              final added = await ref
+                                  .read(cartProvider.notifier)
+                                  .addToCart(product, quantity);
+                              if (!context.mounted) return;
+                              AppNotification.show(
+                                context,
+                                message: added
+                                    ? 'Added successfully'
+                                    : 'Could not add product to cart',
+                                isError: !added,
+                              );
+                            }
+                          : null,
+                      child: const Text(
+                        'Add to Cart',
+                        style: TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  if (!isAuthenticated) ...[
+                    const SizedBox(height: 8),
+                    Center(
+                      child: TextButton.icon(
+                        onPressed: () => _showLoginDialog(context),
+                        icon: const Icon(Icons.info_outline, size: 18),
+                        label: const Text('Please log in to shop and save favourites'),
+                      ),
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),

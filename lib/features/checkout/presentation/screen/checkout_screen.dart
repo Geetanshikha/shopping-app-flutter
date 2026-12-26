@@ -3,7 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../cart/application/cart_providers.dart';
-import '../../../../shared/widgets/app_notification.dart';
+import '../../../auth/presentation/widgets/auth_style.dart';
+import '../../../../shared/widgets/top_image_background.dart';
 import '../../data/checkout_repository.dart';
 import '../../../../core/router/routes.dart';
 
@@ -64,162 +65,255 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     return null;
   }
 
-  Future<void> _placeOrder() async {
-    if (!_formKey.currentState!.validate()) return;
+  
+Future<void> _placeOrder() async {
+  if (!_formKey.currentState!.validate()) return;
+
+  setState(() {
+    _isSubmitting = true;
+    _checkoutError = null;
+  });
+
+  final shippingAddress = [
+    _addressController.text.trim(),
+    _cityController.text.trim(),
+    _stateController.text.trim(),
+    _postalCodeController.text.trim(),
+  ].join(', ');
+
+  try {
+    final response = await _checkoutRepository.placeOrder(
+      shippingAddress: shippingAddress,
+      paymentMethod: 'cod',
+    );
+
+    ref.read(cartProvider.notifier).clearCart();
+
+    if (!mounted) return;
+
+    setState(() => _isSubmitting = false);
+
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) {
+        return AlertDialog(
+          backgroundColor: const Color(0xFF1E1E1E),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.check_circle_outline,
+                color: Colors.greenAccent,
+                size: 65,
+              ),
+              const SizedBox(height: 16),
+              const Text(
+                'Order Confirmed!',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                CheckoutRepository.successMessage(response),
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: Colors.white70),
+              ),
+              const SizedBox(height: 20),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: () => Navigator.pop(dialogContext),
+                  child: const Text('OK'),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+
+    if (!mounted) return;
+
+    context.go(AppRoutes.cart);
+
+  } catch (error) {
+    if (!mounted) return;
 
     setState(() {
-      _isSubmitting = true;
-      _checkoutError = null;
+      _isSubmitting = false;
+      _checkoutError = CheckoutRepository.errorMessage(error);
     });
+  }
+}
 
-    final shippingAddress = [
-      _addressController.text.trim(),
-      _cityController.text.trim(),
-      _stateController.text.trim(),
-      _postalCodeController.text.trim(),
-    ].join(', ');
 
-    try {
-      final response = await _checkoutRepository.placeOrder(
-        shippingAddress: shippingAddress,
-        paymentMethod: 'cod',
-      );
-      ref.read(cartProvider.notifier).clearCart();
-
-      if (!mounted) return;
-      setState(() => _isSubmitting = false);
-      AppNotification.show(
-        context,
-        message: CheckoutRepository.successMessage(response),
-      );
-      context.go(AppRoutes.home);
-    } catch (error) {
-      if (!mounted) return;
-      setState(() {
-        _isSubmitting = false;
-        _checkoutError = CheckoutRepository.errorMessage(error);
-      });
-    }
+  Widget _field({
+    required TextEditingController controller,
+    required String label,
+    required IconData icon,
+    required FormFieldValidator<String> validator,
+    required String autofillHint,
+    TextInputType? keyboardType,
+    TextInputAction action = TextInputAction.next,
+    int maxLines = 1,
+    ValueChanged<String>? onSubmitted,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: TextFormField(
+        controller: controller,
+        keyboardType: keyboardType,
+        textInputAction: action,
+        textCapitalization: TextCapitalization.words,
+        autofillHints: [autofillHint],
+        maxLines: maxLines,
+        cursorColor: AuthStyle.accent,
+        style: AuthStyle.text,
+        decoration: AuthStyle.field(label, icon),
+        validator: validator,
+        onFieldSubmitted: onSubmitted,
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final cartTotal = ref.watch(cartTotalProvider);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Checkout'),
-        leading: IconButton(
-          onPressed: context.pop,
-          icon: const Icon(Icons.arrow_back),
+    return TopImageBackground(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          foregroundColor: Colors.white,
+          scrolledUnderElevation: 0,
+          title: const Text('Checkout'),
+          leading: IconButton(
+            onPressed: context.pop,
+            icon: const Icon(Icons.arrow_back),
+          ),
         ),
-      ),
-      body: GestureDetector(
-        onTap: FocusScope.of(context).unfocus,
-        child: Form(
-          key: _formKey,
-          child: SingleChildScrollView(
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Delivery address',
-                  style: TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 20),
-                TextFormField(
-                  controller: _nameController,
-                  textInputAction: TextInputAction.next,
-                  decoration: const InputDecoration(labelText: 'Full name'),
-                  validator: (value) => _required(value, 'Full name'),
-                ),
-                const SizedBox(height: 14),
-                TextFormField(
-                  controller: _phoneController,
-                  keyboardType: TextInputType.phone,
-                  textInputAction: TextInputAction.next,
-                  decoration: const InputDecoration(labelText: 'Phone number'),
-                  validator: _validatePhone,
-                ),
-                const SizedBox(height: 14),
-                TextFormField(
-                  controller: _addressController,
-                  textInputAction: TextInputAction.next,
-                  maxLines: 3,
-                  decoration: const InputDecoration(labelText: 'Address'),
-                  validator: (value) => _required(value, 'Address'),
-                ),
-                const SizedBox(height: 14),
-                TextFormField(
-                  controller: _cityController,
-                  textInputAction: TextInputAction.next,
-                  decoration: const InputDecoration(labelText: 'City'),
-                  validator: (value) => _required(value, 'City'),
-                ),
-                const SizedBox(height: 14),
-                TextFormField(
-                  controller: _stateController,
-                  textInputAction: TextInputAction.next,
-                  decoration: const InputDecoration(labelText: 'State'),
-                  validator: (value) => _required(value, 'State'),
-                ),
-                const SizedBox(height: 14),
-                TextFormField(
-                  controller: _postalCodeController,
-                  keyboardType: TextInputType.number,
-                  textInputAction: TextInputAction.done,
-                  decoration: const InputDecoration(labelText: 'Postal code'),
-                  validator: _validatePostalCode,
-                  onFieldSubmitted: (_) => _placeOrder(),
-                ),
-                const SizedBox(height: 28),
-                if (_checkoutError != null) ...[
-                  Text(
-                    _checkoutError!,
-                    style: const TextStyle(color: Colors.redAccent),
-                  ),
-                  const SizedBox(height: 12),
-                ],
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        body: GestureDetector(
+          onTap: FocusScope.of(context).unfocus,
+          child: Form(
+            key: _formKey,
+            child: SingleChildScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              padding: const EdgeInsets.all(16),
+              child: AutofillGroup(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
-                      'Order total',
+                      'Delivery address',
                       style: TextStyle(
-                        fontSize: 18,
+                        color: Colors.white,
+                        fontSize: 22,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    Text(
-                      '₹${cartTotal.toStringAsFixed(0)}',
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
+                    const SizedBox(height: 20),
+                    _field(
+                      controller: _nameController,
+                      label: 'Full name',
+                      icon: Icons.person_outline,
+                      autofillHint: AutofillHints.name,
+                      validator: (value) => _required(value, 'Full name'),
+                    ),
+                    _field(
+                      controller: _phoneController,
+                      label: 'Phone number',
+                      icon: Icons.phone_outlined,
+                      autofillHint: AutofillHints.telephoneNumberNational,
+                      keyboardType: TextInputType.phone,
+                      validator: _validatePhone,
+                    ),
+                    _field(
+                      controller: _addressController,
+                      label: 'Address',
+                      icon: Icons.home_outlined,
+                      autofillHint: AutofillHints.fullStreetAddress,
+                      maxLines: 3,
+                      validator: (value) => _required(value, 'Address'),
+                    ),
+                    _field(
+                      controller: _cityController,
+                      label: 'City',
+                      icon: Icons.location_city_outlined,
+                      autofillHint: AutofillHints.addressCity,
+                      validator: (value) => _required(value, 'City'),
+                    ),
+                    _field(
+                      controller: _stateController,
+                      label: 'State',
+                      icon: Icons.map_outlined,
+                      autofillHint: AutofillHints.addressState,
+                      validator: (value) => _required(value, 'State'),
+                    ),
+                    _field(
+                      controller: _postalCodeController,
+                      label: 'Postal code',
+                      icon: Icons.local_post_office_outlined,
+                      autofillHint: AutofillHints.postalCode,
+                      keyboardType: TextInputType.number,
+                      action: TextInputAction.done,
+                      validator: _validatePostalCode,
+                      onSubmitted: (_) => _placeOrder(),
+                    ),
+                    const SizedBox(height: 14),
+                    if (_checkoutError != null) ...[
+                      Text(
+                        _checkoutError!,
+                        style: const TextStyle(color: Colors.redAccent),
+                      ),
+                      const SizedBox(height: 12),
+                    ],
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          'Order total',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        Text(
+                          '₹${cartTotal.toStringAsFixed(0)}',
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    SizedBox(
+                      width: double.infinity,
+                      height: 52,
+                      child: ElevatedButton(
+                        style: AuthStyle.primaryButton,
+                        onPressed: _isSubmitting ? null : _placeOrder,
+                        child: _isSubmitting
+                            ? const SizedBox(
+                                height: 22,
+                                width: 22,
+                                child:
+                                    CircularProgressIndicator(strokeWidth: 2),
+                              )
+                            : const Text('Place order'),
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 16),
-                SizedBox(
-                  width: double.infinity,
-                  height: 52,
-                  child: ElevatedButton(
-                    onPressed: _isSubmitting ? null : _placeOrder,
-                    child: _isSubmitting
-                        ? const SizedBox(
-                            height: 22,
-                            width: 22,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Text('Place order'),
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
         ),

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../shared/widgets/app_notification.dart';
 import '../../../auth/application/auth_providers.dart';
 import '../../../../core/router/routes.dart';
+import '../../../../shared/widgets/top_image_background.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
@@ -32,8 +33,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final auth = ref.watch(authProvider);
     final user = auth.profile ?? auth.session?.user;
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('Profile')),
+
+    return TopImageBackground(
+      child : Scaffold(
+        backgroundColor: Colors.transparent,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        scrolledUnderElevation: 0,
+        title: const Text('Profile'),),
       body: auth.isProfileLoading && user == null
           ? const Center(child: CircularProgressIndicator())
           : user == null
@@ -68,6 +75,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     ),
                   ],
                 ),
+      ),
     );
   }
 }

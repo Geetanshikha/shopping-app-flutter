@@ -9,6 +9,7 @@ import '../../data/products_repository.dart';
 import '../../domain/product.dart';
 import '../widgets/product_grid.dart';
 import '../../../../core/router/routes.dart';
+import '../../../../shared/widgets/top_image_background.dart';
 
 class SectionProductsScreen extends ConsumerStatefulWidget {
   const SectionProductsScreen({
@@ -189,58 +190,67 @@ class _SectionProductsScreenState extends ConsumerState<SectionProductsScreen> {
   @override
   Widget build(BuildContext context) {
     final products = _visibleProducts;
-    return Scaffold(
-      appBar: AppBar(title: Text(widget.title)),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _searchController,
-                    onChanged: (_) {
-                      _debounce?.cancel();
-                      _debounce = Timer(
-                        const Duration(milliseconds: 350),
-                        _loadFirstPage,
-                      );
-                    },
-                    decoration: InputDecoration(
-                      hintText: 'Search this section...',
-                      prefixIcon: const Icon(Icons.search),
-                      filled: true,
-                      fillColor: const Color(0xFF1E1E1E),
-                      contentPadding: const EdgeInsets.symmetric(vertical: 16),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
-                        borderSide: BorderSide.none,
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
-                        borderSide: BorderSide.none,
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
-                        borderSide: const BorderSide(
-                          color: Color(0xFF8065E8),
-                          width: 1.5,
+    return TopImageBackground(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          foregroundColor: Colors.white,
+          scrolledUnderElevation: 0,
+          title: Text(widget.title),
+        ),
+        body: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _searchController,
+                      onChanged: (_) {
+                        _debounce?.cancel();
+                        _debounce = Timer(
+                          const Duration(milliseconds: 350),
+                          _loadFirstPage,
+                        );
+                      },
+                      decoration: InputDecoration(
+                        hintText: 'Search this section...',
+                        prefixIcon: const Icon(Icons.search),
+                        filled: true,
+                        fillColor: const Color(0xFF1E1E1E),
+                        contentPadding:
+                            const EdgeInsets.symmetric(vertical: 16),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: BorderSide.none,
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: BorderSide.none,
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: const BorderSide(
+                            color: Color(0xFF8065E8),
+                            width: 1.5,
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-                const SizedBox(width: 10),
-                _FilterButton(
-                  selectedFilter: _sort,
-                  onSelected: _selectSort,
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Expanded(child: _buildContent(products)),
-          ],
+                  const SizedBox(width: 10),
+                  _FilterButton(
+                    selectedFilter: _sort,
+                    onSelected: _selectSort,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Expanded(child: _buildContent(products)),
+            ],
+          ),
         ),
       ),
     );

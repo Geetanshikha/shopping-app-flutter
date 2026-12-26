@@ -12,6 +12,7 @@ import '../widgets/category_product_sections.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/router/routes.dart';
 import '../../../../shared/widgets/app_notification.dart';
+import '../../../../shared/widgets/top_image_background.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({this.initialViewMode, super.key});
@@ -73,110 +74,118 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final categories =
         ref.watch(productsStateProvider.select((state) => state.categories));
 
-    return Scaffold(
-      drawer: Drawer(
-        backgroundColor: const Color(0xFF1A1A1A),
-        child: SafeArea(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Padding(
-                padding: EdgeInsets.fromLTRB(24, 24, 24, 20),
-                child: Text(
-                  'Kart',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 26,
-                    fontWeight: FontWeight.bold,
+    return TopImageBackground(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        drawer: Drawer(
+          backgroundColor: const Color(0xFF1A1A1A),
+          child: SafeArea(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(24, 24, 24, 20),
+                  child: Text(
+                    'Kart',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 26,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
-              ),
-              ListTile(
-                leading: const Icon(Icons.receipt_long, color: Colors.white70),
-                title: const Text('Orders'),
-                onTap: () {
-                  Navigator.of(context).pop();
-                  context.push(AppRoutes.profileOrders);
-                },
-              ),
-              ListTile(
-                leading:
-                    const Icon(Icons.settings_outlined, color: Colors.white70),
-                title: const Text('Settings'),
-                onTap: () {
-                  Navigator.of(context).pop();
-                  context.push(AppRoutes.profileSettings);
-                },
-              ),
-              const Spacer(),
-              if (isAuthenticated)
                 ListTile(
-                  leading: const Icon(Icons.logout, color: Colors.white70),
-                  title: const Text('Logout'),
-                  onTap: _logout,
+                  leading:
+                      const Icon(Icons.receipt_long, color: Colors.white70),
+                  title: const Text('Orders'),
+                  onTap: () {
+                    Navigator.of(context).pop();
+                    context.push(AppRoutes.profileOrders);
+                  },
                 ),
-              const SizedBox(height: 12),
+                ListTile(
+                  leading: const Icon(
+                    Icons.settings_outlined,
+                    color: Colors.white70,
+                  ),
+                  title: const Text('Settings'),
+                  onTap: () {
+                    Navigator.of(context).pop();
+                    context.push(AppRoutes.profileSettings);
+                  },
+                ),
+                const Spacer(),
+                if (isAuthenticated)
+                  ListTile(
+                    leading: const Icon(Icons.logout, color: Colors.white70),
+                    title: const Text('Logout'),
+                    onTap: _logout,
+                  ),
+                const SizedBox(height: 12),
+              ],
+            ),
+          ),
+        ),
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          foregroundColor: Colors.white,
+          scrolledUnderElevation: 0,
+          title: GestureDetector(
+            onTap: () => context.go(AppRoutes.home),
+            child: const Text(
+              'Kart',
+              style: TextStyle(
+                fontSize: 26,
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+              ),
+            ),
+          ),
+        ),
+        body: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'What are you shopping for today?',
+                style: TextStyle(
+                  fontSize: 14,
+                  color: Colors.white,
+                ),
+              ),
+              const SizedBox(height: 20),
+              AppSearchField(
+                hintText: 'Search products...',
+                onChanged: (query) {
+                  _searchQuery = query;
+                  _searchProducts(query);
+                },
+              ),
+              const SizedBox(height: 24),
+              CategoryFilter(
+                storageKey: 'home-category-filter',
+                categories: categories,
+                selectedCategory: _selectedCategory,
+                onCategorySelected: (category) {
+                  FocusScope.of(context).unfocus();
+                  setState(() => _selectedCategory = category);
+                  ref.read(productsStateProvider.notifier).loadFirstPage(
+                        search: _searchQuery,
+                        category: category,
+                      );
+                },
+              ),
+              const SizedBox(height: 20),
+              Expanded(
+                child: _HomeCatalog(
+                  selectedCategory: _selectedCategory,
+                  initialViewMode: widget.initialViewMode,
+                  onRefresh: _refreshProducts,
+                ),
+              ),
             ],
           ),
-        ),
-      ),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFF121212),
-        title: GestureDetector(
-          onTap: () => context.go(AppRoutes.home),
-          child: const Text(
-            'Kart',
-            style: TextStyle(
-              fontSize: 26,
-              fontWeight: FontWeight.bold,
-              color: Colors.white,
-            ),
-          ),
-        ),
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Find your favourite products',
-              style: TextStyle(
-                fontSize: 14,
-                color: Colors.grey,
-              ),
-            ),
-            const SizedBox(height: 20),
-            AppSearchField(
-              hintText: 'Search products...',
-              onChanged: (query) {
-                _searchQuery = query;
-                _searchProducts(query);
-              },
-            ),
-            const SizedBox(height: 24),
-            CategoryFilter(
-              storageKey: 'home-category-filter',
-              categories: categories,
-              selectedCategory: _selectedCategory,
-              onCategorySelected: (category) {
-                FocusScope.of(context).unfocus();
-                setState(() => _selectedCategory = category);
-                ref.read(productsStateProvider.notifier).loadFirstPage(
-                      search: _searchQuery,
-                      category: category,
-                    );
-              },
-            ),
-            const SizedBox(height: 20),
-            Expanded(
-              child: _HomeCatalog(
-                selectedCategory: _selectedCategory,
-                initialViewMode: widget.initialViewMode,
-                onRefresh: _refreshProducts,
-              ),
-            ),
-          ],
         ),
       ),
     );

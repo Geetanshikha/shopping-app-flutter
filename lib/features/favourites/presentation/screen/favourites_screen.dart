@@ -6,6 +6,7 @@ import '../../../products/presentation/widgets/category_filter.dart';
 import '../../../products/presentation/widgets/category_product_sections.dart';
 import '../../application/favourites_providers.dart';
 import '../../../../core/router/routes.dart';
+import '../../../../shared/widgets/top_image_background.dart';
 
 class FavouritesScreen extends ConsumerStatefulWidget {
   const FavouritesScreen({super.key});
@@ -43,9 +44,13 @@ class _FavouritesScreenState extends ConsumerState<FavouritesScreen> {
       ...allFavouriteProducts.map((product) => product.category).toSet(),
     ];
 
-    return Scaffold(
+    return TopImageBackground(
+      child: Scaffold (
+        backgroundColor: Colors.transparent,
       appBar: AppBar(
+        backgroundColor: Colors.transparent,
         title: const Text('Favourites'),
+        scrolledUnderElevation: 0,
       ),
       body: favouritesState.isLoading
           ? const Center(child: CircularProgressIndicator())
@@ -99,6 +104,7 @@ class _FavouritesScreenState extends ConsumerState<FavouritesScreen> {
                         ],
                       ),
                     ),
+      ),
     );
   }
 }

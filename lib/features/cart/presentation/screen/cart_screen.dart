@@ -6,6 +6,7 @@ import '../../application/cart_providers.dart';
 import '../../../auth/application/auth_providers.dart';
 import '../../../../shared/widgets/shimmer_asset_image.dart';
 import '../../../../core/router/routes.dart';
+import '../../../../shared/widgets/top_image_background.dart';
 
 class CartScreen extends ConsumerStatefulWidget {
   const CartScreen({super.key});
@@ -42,11 +43,17 @@ class _CartScreenState extends ConsumerState<CartScreen> {
       }
     });
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Cart'),
+    return TopImageBackground(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          foregroundColor: Colors.white,
+          scrolledUnderElevation: 0,
+          title: const Text('Cart'),
+        ),
+        body: isAuthenticated ? _buildCart(context) : _buildLoggedOut(context),
       ),
-      body: isAuthenticated ? _buildCart(context) : _buildLoggedOut(context),
     );
   }
 
