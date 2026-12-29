@@ -88,12 +88,13 @@ class AuthNotifier extends Notifier<AuthState> {
     state = state.copyWith(isLoading: true, clearError: true);
 
     try {
-      await ref.read(authRepositoryProvider).signup(
+      final session = await ref.read(authRepositoryProvider).signup(
             name: name,
             email: email,
             password: password,
           );
-      state = const AuthState();
+
+      state = AuthState(session: session);
       return true;
     } catch (error) {
       state = AuthState(

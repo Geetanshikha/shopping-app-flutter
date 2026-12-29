@@ -68,20 +68,16 @@ class FavouritesNotifier extends Notifier<FavouritesState> {
     final isFavorite = state.favouriteIds.contains(productId);
 
     try {
+      final repository = ref.read(favouritesRepositoryProvider);
+
       if (isFavorite) {
-        await ref.read(favouritesRepositoryProvider).removeFavorite(productId);
-        state = state.copyWith(
-          products: state.products
-              .where((product) => product.id != productId)
-              .toList(),
-          localFavoriteIds: {...state.localFavoriteIds}..remove(productId),
-        );
+        await repository.removeFavorite(productId);
       } else {
-        await ref.read(favouritesRepositoryProvider).addFavorite(productId);
-        state = state.copyWith(
-          localFavoriteIds: {...state.localFavoriteIds, productId},
-        );
+        await repository.addFavorite(productId);
       }
+
+      await loadFavorites();
+
       return true;
     } catch (error) {
       state = state.copyWith(

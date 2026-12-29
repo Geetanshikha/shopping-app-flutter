@@ -52,7 +52,7 @@ AuthRepository({
     if (response.data == null) {
       throw const AuthException('The server returned an empty response.');
     }
-    return AuthSession.fromJson(response.data!);
+    return _saveSession(response.data);
   }
 
   Future<void> logout() async {
