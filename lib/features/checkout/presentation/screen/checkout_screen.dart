@@ -7,6 +7,7 @@ import '../../../auth/presentation/widgets/auth_style.dart';
 import '../../../../shared/widgets/top_image_background.dart';
 import '../../data/checkout_repository.dart';
 import '../../../../core/router/routes.dart';
+import '../../application/checkout_providers.dart';
 
 class CheckoutScreen extends ConsumerStatefulWidget {
   const CheckoutScreen({super.key});
@@ -23,7 +24,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   final _cityController = TextEditingController();
   final _stateController = TextEditingController();
   final _postalCodeController = TextEditingController();
-  final _checkoutRepository = CheckoutRepository();
+  //final _checkoutRepository = CheckoutRepository();
   bool _isSubmitting = false;
   String? _checkoutError;
 
@@ -82,7 +83,7 @@ Future<void> _placeOrder() async {
   ].join(', ');
 
   try {
-    final response = await _checkoutRepository.placeOrder(
+   final response = await ref.read(checkoutRepositoryProvider).placeOrder(
       shippingAddress: shippingAddress,
       paymentMethod: 'cod',
     );
