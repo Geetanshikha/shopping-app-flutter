@@ -8,12 +8,13 @@ import '../domain/auth_session.dart';
 import '../domain/auth_user.dart';
 
 class AuthRepository {
-  AuthRepository({
-    DioClient? client,
-    FlutterSecureStorage? storage,
-  })  : _client = client ?? DioClient(attachAuthToken: false),
-        _authenticatedClient = DioClient(),
-        _storage = AuthTokenStorage(storage: storage);
+AuthRepository({
+  DioClient? client,
+  DioClient? authenticatedClient,
+  FlutterSecureStorage? storage,
+})  : _client = client ?? DioClient(attachAuthToken: false),
+      _authenticatedClient = authenticatedClient ?? DioClient(),
+      _storage = AuthTokenStorage(storage: storage);
 
   final DioClient _client;
   final DioClient _authenticatedClient;
