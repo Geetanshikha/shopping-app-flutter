@@ -1,0 +1,165 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../application/cart_providers.dart';
+import '../../../auth/application/auth_providers.dart';
+import '../../../../core/router/routes.dart';
+import '../../../../shared/widgets/top_image_background.dart';
+import '../widgets/cart_item_title.dart';
+
+class CartScreen extends ConsumerStatefulWidget {
+  const CartScreen({super.key});
+
+  @override
+  ConsumerState<CartScreen> createState() => _CartScreenState();
+}
+
+class _CartScreenState extends ConsumerState<CartScreen> {
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(() {
+      if (!mounted) return;
+      if (ref.read(authProvider).isAuthenticated) {
+        ref.read(cartProvider.notifier).loadCart();
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isAuthenticated = ref.watch(
+      authProvider.select((state) => state.isAuthenticated),
+    );
+
+    // Load the cart as soon as the user logs in (tabs keep their state).
+    ref.listen(authProvider.select((state) => state.isAuthenticated), (
+      previous,
+      next,
+    ) {
+      if (next && previous != true) {
+        ref.read(cartProvider.notifier).loadCart();
+      }
+    });
+
+    return TopImageBackground(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          foregroundColor: Colors.white,
+          scrolledUnderElevation: 0,
+          title: const Text('Cart'),
+        ),
+        body: isAuthenticated ? _buildCart(context) : _buildLoggedOut(context),
+      ),
+    );
+  }
+
+  Widget _buildLoggedOut(BuildContext context) {
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            Expanded(
+              child: Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.lock_outline, size: 56),
+                    const SizedBox(height: 16),
+                    const Text(
+                      'Please log in to see and manage your cart',
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 16),
+                    FilledButton(
+                      onPressed: () => context.push('/login'), // check path
+                      child: const Text('Log in'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(
+              width: double.infinity,
+              height: 50,
+              child: ElevatedButton(
+                onPressed: null, // disabled when logged out
+                child: Text('Proceed to Checkout'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCart(BuildContext context) {
+    final cartState = ref.watch(cartProvider);
+    final cartItems = cartState.items.values.toList();
+    final cartTotal = ref.watch(cartTotalProvider);
+
+    if (cartState.isLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (cartState.errorMessage != null && cartItems.isEmpty) {
+      return Center(child: Text(cartState.errorMessage!));
+    }
+    if (cartItems.isEmpty) {
+      return const Center(child: Text('Your cart is empty'));
+    }
+
+    return Column(
+      children: [
+        Expanded(
+          child: ListView.builder(
+            key: const PageStorageKey<String>('cart-items'),
+            padding: const EdgeInsets.all(16),
+            itemCount: cartItems.length,
+           itemBuilder: (context, index) => CartItemTile(item: cartItems[index]),
+          ),
+        ),
+        SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+            child: Column(
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text(
+                      'Total',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Text(
+                      '₹${cartTotal.toStringAsFixed(0)}',
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  height: 50,
+                  child: ElevatedButton(
+                    onPressed: () => context.push(AppRoutes.cartCheckout),
+                    child: const Text('Proceed to Checkout'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
