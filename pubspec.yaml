@@ -35,6 +35,8 @@ dev_dependencies:
   json_serializable: ^6.15.2
   mocktail: ^1.0.5
   flutter_launcher_icons: ^0.14.4
+  geolocator_platform_interface: ^4.5.0
+  plugin_platform_interface: ^2.1.8
 
 flutter_launcher_icons:
   android: true
