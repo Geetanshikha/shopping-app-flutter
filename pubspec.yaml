@@ -41,15 +41,16 @@ dev_dependencies:
 flutter_launcher_icons:
   android: true
   ios: false
-  image_path: "assets/images/icon/download.jpg"
+  image_path: "assets/images/icon/Store_app_icon.jpg"
   adaptive_icon_background: "#121212"
-  adaptive_icon_foreground: "assets/images/icon/download.jpg"
+  adaptive_icon_foreground: "assets/images/icon/Store_app_icon.jpg"
 
 flutter:
   uses-material-design: true
 
   assets:
     - assets/images/icon/download.jpg
+    - assets/images/icon/Store_app_icon.jpg
     - assets/images/home_background/image.png
     - assets/images/products/
     - assets/images/products/toys&kids/
