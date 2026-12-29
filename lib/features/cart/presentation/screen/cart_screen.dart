@@ -4,9 +4,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../application/cart_providers.dart';
 import '../../../auth/application/auth_providers.dart';
-import '../../../../shared/widgets/shimmer_asset_image.dart';
 import '../../../../core/router/routes.dart';
 import '../../../../shared/widgets/top_image_background.dart';
+import '../widgets/cart_item_title.dart';
 
 class CartScreen extends ConsumerStatefulWidget {
   const CartScreen({super.key});
@@ -119,68 +119,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
             key: const PageStorageKey<String>('cart-items'),
             padding: const EdgeInsets.all(16),
             itemCount: cartItems.length,
-            itemBuilder: (context, index) {
-              final item = cartItems[index];
-              final product = item.product;
-
-              return Card(
-                margin: const EdgeInsets.only(bottom: 12),
-                child: Padding(
-                  padding: const EdgeInsets.all(10),
-                  child: Row(
-                    children: [
-                      ShimmerAssetImage(
-                        assetPath: product.image,
-                        height: 72,
-                        width: 72,
-                        fit: BoxFit.contain,
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              product.name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text('₹${product.price.toStringAsFixed(0)}'),
-                            Row(
-                              children: [
-                                IconButton(
-                                  onPressed: () => ref
-                                      .read(cartProvider.notifier)
-                                      .decreaseQuantity(product.id),
-                                  icon: const Icon(Icons.remove),
-                                ),
-                                Text('${item.quantity}'),
-                                IconButton(
-                                  onPressed: () => ref
-                                      .read(cartProvider.notifier)
-                                      .increaseQuantity(product.id),
-                                  icon: const Icon(Icons.add),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                      IconButton(
-                        onPressed: () => ref
-                            .read(cartProvider.notifier)
-                            .removeFromCart(product.id),
-                        icon: const Icon(Icons.delete_outline),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            },
+           itemBuilder: (context, index) => CartItemTile(item: cartItems[index]),
           ),
         ),
         SafeArea(
