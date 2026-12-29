@@ -67,9 +67,14 @@ void main() {
     );
   });
 
-  testWidgets('shows no chips for an empty list', (tester) async {
+  testWidgets('shows only the All chip for an empty list', (tester) async {
     await pumpFilter(tester, items: []);
 
-    expect(find.byType(ChoiceChip), findsNothing);
+    expect(find.byType(ChoiceChip), findsOneWidget);
+
+    expect(
+      find.widgetWithText(ChoiceChip, 'All'),
+      findsOneWidget,
+    );
   });
 }

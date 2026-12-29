@@ -7,6 +7,9 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter_application_1/features/auth/application/auth_providers.dart';
+import 'package:flutter_application_1/features/auth/domain/auth_session.dart';
+import 'package:flutter_application_1/features/auth/domain/auth_user.dart';
 
 import 'package:flutter_application_1/core/utils/app_assets.dart';
 import 'package:flutter_application_1/features/products/application/product_providers.dart';
@@ -26,9 +29,26 @@ Product product() => Product(
       image: AppAssets.productImage(null),
     );
 
+class FakeAuthNotifier extends AuthNotifier {
+  FakeAuthNotifier(this.initial);
+  final AuthState initial;
+
+  @override
+  AuthState build() => initial;
+}
+
 void main() {
   late MockDataSource repository;
-
+    const authenticatedState = AuthState(
+    session: AuthSession(
+      user: AuthUser(
+        id: 1,
+        name: 'Test User',
+        email: 'test@example.com',
+      ),
+      token: 'test-token',
+    ),
+  );
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     FlutterSecureStorage.setMockInitialValues({});
@@ -41,13 +61,13 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
   }
-
-  Widget scope(Widget app) => ProviderScope(
-        overrides: [
-          productsRepositoryProvider.overrideWithValue(repository),
-        ],
-        child: app,
-      );
+Widget scope(Widget app) => ProviderScope(
+      overrides: [
+        productsRepositoryProvider.overrideWithValue(repository),
+        authProvider.overrideWith(() => FakeAuthNotifier(authenticatedState)), 
+      ],
+      child: app,
+    );
 
   // pumpAndSettle is avoided because the shimmer image may animate forever.
   Future<void> settle(WidgetTester tester) async {
@@ -102,8 +122,16 @@ void main() {
     await tester.pump();
     expect(find.text('1'), findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.add_circle_outline));
+    final plus = find.byIcon(Icons.add_circle_outline);
+
+    expect(plus, findsOneWidget);
+
+    await tester.ensureVisible(plus);
     await tester.pump();
+
+    await tester.tap(plus);
+    await tester.pump();
+
     expect(find.text('2'), findsOneWidget);
 
     await tester.tap(find.byIcon(Icons.remove_circle_outline));

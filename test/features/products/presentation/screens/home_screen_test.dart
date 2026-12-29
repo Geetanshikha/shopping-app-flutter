@@ -76,15 +76,20 @@ void main() {
     await tester.pump();
   }
 
-  testWidgets('shows a loader while products load', (tester) async {
-    final pending = Completer<ProductPage>();
-    when(() => fetch()).thenAnswer((_) => pending.future);
+testWidgets('shows a loader while products load', (tester) async {
+  final pending = Completer<ProductPage>();
+  when(() => fetch()).thenAnswer((_) => pending.future);
 
-    await pumpHome(tester);
+  await pumpHome(tester);
+  await tester.pump();
 
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
-    expect(find.text('Find your favourite products'), findsOneWidget);
-  });
+  expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+  expect(
+    find.text('What are you shopping for today?'),
+    findsOneWidget,
+  );
+});
 
   testWidgets('shows an empty message', (tester) async {
     respondWith([]);
